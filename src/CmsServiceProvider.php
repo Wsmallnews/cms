@@ -46,7 +46,7 @@ class CmsServiceProvider extends PackageServiceProvider
     {
         // 导航上下文按请求一份：Octane / Swoole 在请求结束时释放 scoped 实例，
         // 静态缓存会在常驻进程里跨请求保留，导致串站点、串租户
-        $this->app->scoped(NavigationContext::class, fn () => new NavigationContext);
+        $this->app->scoped(NavigationContext::class);
 
         // 模块身份登记（ModuleRegistry 单一事实源：类反查/存在性校验/插件实例）
         ModuleRegistry::register(new Module(
