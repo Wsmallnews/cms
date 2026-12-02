@@ -115,21 +115,25 @@ return [
     ],
 
     /**
+     * 认证默认配置
+     *
+     * 放在顶层而不是 options：单个站点覆盖不了。插件注册到某个面板时可用
+     * CmsPlugin::make()->auth([...]) 按面板覆盖，同一面板内本插件的所有站点共用一份。
+     * 运行时统一读 Site 的 authGuard / authUserType，不要绕过 Site 读这里（拿不到面板级覆盖）。
+     */
+    'auth' => [
+        // 前台使用的 guard
+        'guard' => 'web',
+
+        // 认证主体类型：member（wsmallnews/member）或 user（wsmallnews/user）
+        'user_type' => 'member',
+    ],
+
+    /**
      * 站点行为默认值。站点通过 CmsPlugin::site()->options() 显式覆盖；
      * 未覆盖的键由 SiteContext::getConfig('sn-cms', ...) 从这里兜底。
      */
     'options' => [
-        /**
-         * 认证配置（站点可通过 options.auth.* 覆盖）
-         */
-        'auth' => [
-            // 当前站点使用的 guard
-            'guard' => 'web',
-
-            // 认证主体类型：member（wsmallnews/member）或 user（wsmallnews/user）
-            'user_type' => 'member',
-        ],
-
         /**
          * 各站共用的默认 URI；站点可在 site()->options(['route_uris' => [...]]) 覆盖单条。
          */

@@ -48,18 +48,18 @@ class CmsFrontendRoutes
     public static function register(Site $site): void
     {
         $pluginId = app(CmsPlugin::class)->getId();
-        $guard = (string) $site->getOption('auth.guard', 'web');
+        $guard = $site->authGuard;
 
         $middlewares = $site->middleware;
 
         // Site + tenant resolution in one pass (tenant follows the site mode)
         $middlewares[] = 'sn-resolve-site-context';
 
-        // 认证主体可用性校验（guard 由站点 auth.guard 决定，中间件自己读取）
+        // 认证主体可用性校验（guard 由插件在本面板的注册决定，站点不可单独配置；中间件自己读取）
         $middlewares[] = 'sn-ensure-user-active';
 
-        if ((string) $site->getOption('auth.user_type', 'member') === 'member') {
-            // 会员状态校验；身份解析由 SiteContext 按 auth.user_type 完成
+        if ($site->authUserType === 'member') {
+            // 会员状态校验；身份解析由 SiteContext 按站点的 authUserType 完成
             $middlewares[] = 'sn-ensure-member-active';
         }
 

@@ -24,7 +24,7 @@ final class RegisterUserConfig extends SiteService
 
         UserConfigFacade::config($module, function () use ($site): array {
             return [
-                'guard' => $site->getOption('auth.guard', 'web'),
+                'guard' => $site->authGuard,
                 'two_factor' => $site->getOption('two_factor', []),
                 'urls' => [
                     'index' => $site->route('index'),
