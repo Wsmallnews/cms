@@ -4,7 +4,7 @@ namespace Wsmallnews\Cms\Boot;
 
 use Wsmallnews\Cms\CmsPlugin;
 use Wsmallnews\Cms\Settings\GeneralSettings;
-use Wsmallnews\Support\Facades\Seo;
+use Wsmallnews\Support\Facades\SeoRegistry;
 use Wsmallnews\Support\Features\Site\Site;
 use Wsmallnews\Support\Features\Site\SiteService;
 
@@ -16,7 +16,7 @@ final class RegisterSiteSeo extends SiteService
     public function register(Site $site): void
     {
         // 闭包在每次渲染时才解析 Settings，自动跟随当前站点（GeneralSettings 走 site_database 仓库，每站点一份、站点内再按租户分区）
-        Seo::config(app(CmsPlugin::class)->getId(), function (): array {
+        SeoRegistry::config(app(CmsPlugin::class)->getId(), function (): array {
             $general = app(GeneralSettings::class);
 
             return [
