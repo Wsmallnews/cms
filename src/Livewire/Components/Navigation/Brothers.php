@@ -39,9 +39,9 @@ class Brothers extends Nestedset
 
         // 未显式传入时，从当前请求解析导航上下文（请求内与其他装饰共享同一实例）
         if ($this->navigation === null) {
-            $scopeable = $this->getScopeable();
+            $dataSpace = ['site' => $this->siteKey(), 'partition' => $this->partition()];
 
-            $this->navigation = app(NavigationContext::class)->current($scopeable['scope_type'], $scopeable['scope_id']);
+            $this->navigation = app(NavigationContext::class)->current($dataSpace['site'], $dataSpace['partition']);
         }
 
         if (! $this->navigation) {

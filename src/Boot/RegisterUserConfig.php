@@ -22,31 +22,33 @@ final class RegisterUserConfig extends SiteService
     {
         $module = app(CmsPlugin::class)->getId();
 
-        UserConfigFacade::config($module, function () use ($site): array {
+        UserConfigFacade::config($module, function () use ($site, $module): array {
             return [
-                'guard' => $site->authGuard,
-                'two_factor' => $site->getOption('two_factor', []),
+                'guard' => $site->frontend($module)?->authGuard,
+                'two_factor' => $site->getFrontendOption($module, 'two_factor', []),
                 'urls' => [
-                    'index' => $site->route('index'),
-                    'login' => $site->route('login'),
-                    'register' => $site->route('register'),
-                    'profile' => $site->route('profile'),
-                    'forgot-password' => $site->route('forgot.password'),
-                    'reset-password' => fn ($params) => $site->route('reset.password', $params),
-                    'verify-email' => $site->route('verify.email'),
-                    'verify-email-verification' => function ($parameters) use ($site) {
+                    'index' => $site->route($module, 'index'),
+                    'login' => $site->route($module, 'login'),
+                    'register' => $site->route($module, 'register'),
+                    'profile' => $site->route($module, 'profile'),
+                    'forgot-password' => $site->route($module, 'forgot.password'),
+                    'reset-password' => fn ($params) => $site->route($module, 'reset.password', $params),
+                    'verify-email' => $site->route($module, 'verify.email'),
+                    'verify-email-verification' => function ($parameters) use ($site, $module) {
                         // 租户参数只在存在当前租户时补，避免单租户下塞入 null
                         if (($tenant = current_tenant()) && ! isset($parameters['tenant'])) {
                             $parameters['tenant'] = $tenant;
                         }
 
-                        return URL::temporarySignedRoute(
-                            $site->routeName('verify.email.verification'),
+                        $frontend = $site->frontend($module);
+
+                        return $frontend === null ? '' : URL::temporarySignedRoute(
+                            $frontend->routeName('verify.email.verification'),
                             Carbon::now()->addMinutes(Config::get('auth.verification.expire', 60)),
                             $parameters
                         );
                     },
-                    'password-confirm' => $site->route('password.confirm'),
+                    'password-confirm' => $site->route($module, 'password.confirm'),
                 ],
             ];
         }, $site);

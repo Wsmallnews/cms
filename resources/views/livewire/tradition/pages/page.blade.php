@@ -1,8 +1,8 @@
 @php
 
     $breadcrumbs = [
-        ['label' => __('sn-cms::cms.frontend.home'), 'url' => $this->site()?->route('index')],
-        ['label' => __('sn-cms::cms.frontend.page_detail'), 'url' => $this->site()?->route('pages.show', $slug)],
+        ['label' => __('sn-cms::cms.frontend.home'), 'url' => $this->snRoute('index')],
+        ['label' => __('sn-cms::cms.frontend.page_detail'), 'url' => $this->snRoute('pages.show', $slug)],
     ];
 @endphp
 

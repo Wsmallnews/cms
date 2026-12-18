@@ -4,11 +4,11 @@ namespace Wsmallnews\Cms\Filament\Resources\Links\Pages;
 
 use Filament\Resources\Pages\CreateRecord;
 use Wsmallnews\Cms\Filament\Resources\Links\LinkResource;
-use Wsmallnews\Support\Filament\Resources\Concerns\Pages\ForwardsResourceScope;
+use Wsmallnews\Support\Filament\Resources\Concerns\Pages\ForwardsResourceDataSpace;
 
 class CreateLink extends CreateRecord
 {
-    use ForwardsResourceScope;
+    use ForwardsResourceDataSpace;
 
     protected static string $resource = LinkResource::class;
 
@@ -18,8 +18,8 @@ class CreateLink extends CreateRecord
      */
     protected function mutateFormDataBeforeCreate(array $data): array
     {
-        // 合并 scopeable 参数
-        $data = array_merge($data, static::getScopeable());
+        // 合并数据空间参数
+        $data = array_merge($data, static::getDataSpace());
 
         return parent::mutateFormDataBeforeCreate($data);
     }

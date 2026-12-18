@@ -7,7 +7,6 @@ use Wsmallnews\Cms\Support\CmsFrontendRoutes;
 use Wsmallnews\Cms\Support\Utils;
 use Wsmallnews\Support\Facades\Sitemap;
 use Wsmallnews\Support\Features\Site\Site;
-use Wsmallnews\Support\Features\Site\SiteRegistry;
 use Wsmallnews\Support\Features\Site\SiteService;
 use Wsmallnews\Support\Support\Utils as SupportUtils;
 
@@ -25,36 +24,36 @@ final class RegisterSiteSitemap extends SiteService
         $module = app(CmsPlugin::class)->getId();
 
         // 本站关闭 sitemap：不注册任何来源（未注册即空），但搜索页的 robots 禁爬照常收集
-        if (! $site->getOption('sitemap.enabled', true)) {
-            $this->collectDisallow($site);
+        if (! $site->getFrontendOption($module, 'sitemap.enabled', true)) {
+            $this->collectDisallow($site, $module);
 
             return;
         }
 
         // 站点 sitemap.* 整节透传（enabled 是启用门控，不透传）；
-        // 行为参数（如 cache_ttl）经模块声明覆盖 support 兜底 config('sn-support.sitemap.*')
-        $sitemapOptions = collect($site->getOption('sitemap', []))->except('enabled')->all();
+        // 行为参数（如 cache_ttl）经模块声明覆盖 support 兜底 config('sn.support.sitemap.*')
+        $sitemapOptions = collect($site->getFrontendOption($module, 'sitemap', []))->except('enabled')->all();
         Sitemap::config($module, $sitemapOptions, $site)->registers($module, [
             [
                 'key' => 'home',
                 'urls' => fn (): array => [
-                    ['loc' => $site->route('index')],
+                    ['loc' => $site->route($module, 'index')],
                 ],
             ],
             [
                 'key' => 'posts-list',
                 'urls' => fn (): array => [
-                    ['loc' => $site->route('posts')],
+                    ['loc' => $site->route($module, 'posts')],
                 ],
             ],
             [
                 'key' => 'post',
                 'urls' => fn (): array => Utils::getPostModel()::query()
                     ->published()
-                    ->forScopeable(app(SiteRegistry::class)->scopeableFor($site))
+                    ->forSite($site->key)
                     ->get(['id', 'slug', 'updated_at'])
                     ->map(fn ($post): array => [
-                        'loc' => $site->route('posts.show', $post),
+                        'loc' => $site->route($module, 'posts.show', $post),
                         'lastmod' => $post->updated_at,
                     ])
                     ->values()
@@ -65,10 +64,10 @@ final class RegisterSiteSitemap extends SiteService
                 'key' => 'pages',
                 'urls' => fn (): array => SupportUtils::getPageModel()::query()
                     ->published()
-                    ->forScopeable(app(SiteRegistry::class)->scopeableFor($site))
+                    ->forSite($site->key)
                     ->get(['id', 'slug', 'updated_at'])
                     ->map(fn ($page): array => [
-                        'loc' => $site->route('pages.show', $page->slug),
+                        'loc' => $site->route($module, 'pages.show', $page->slug),
                         'lastmod' => $page->updated_at,
                     ])
                     ->values()
@@ -76,14 +75,16 @@ final class RegisterSiteSitemap extends SiteService
             ],
         ], $site);
 
-        $this->collectDisallow($site);
+        $this->collectDisallow($site, $module);
     }
 
     /** Search-page disallow path for robots.txt; tenant params become robots wildcards. */
-    protected function collectDisallow(Site $site): void
+    protected function collectDisallow(Site $site, string $module): void
     {
         // 租户参数替换为通配符，robots 不支持命名参数。
-        if ($site->routable && ($path = CmsFrontendRoutes::searchDisallow($site)) !== null) {
+        $frontend = $site->frontend($module);
+
+        if ($frontend?->routable && ($path = CmsFrontendRoutes::searchDisallow($site, $frontend)) !== null) {
             $this->disallow[] = $path;
         }
     }

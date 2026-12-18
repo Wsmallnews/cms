@@ -9,24 +9,18 @@ use Wsmallnews\Support\Features\Site\Site;
 use Wsmallnews\Support\Features\Site\SiteContext;
 
 /**
- * CMS site-context helpers.
+ * CMS frontend helpers.
  *
- * Only for code without a Livewire component instance (layouts, Blade container
- * components, middleware, models, registration closures). Inside a component or
- * its content view use ScopedBySite / HasCmsConfig instead.
+ * The static entry for layouts, Blade container components, middleware, models,
+ * and registration closures. Page components call `snRoute()`, which delegates
+ * here; reusable Livewire components use ScopedBySite / HasCmsConfig instead.
  */
-final class SiteUtils
+final class FrontendUtils
 {
-    /** Current cms site; another module's site is a programming error. */
-    public static function getSite(): Site
-    {
-        return self::site();
-    }
-
-    /** Effective option of the current cms site (site options > config options defaults). */
+    /** Effective option of the current cms frontend (frontend options > config options defaults). */
     public static function getConfig(string $name, mixed $default = null): mixed
     {
-        return self::site()->getOption($name, $default);
+        return self::site()->getFrontendOption(Utils::getPluginId(), $name, $default);
     }
 
     /**
@@ -59,23 +53,19 @@ final class SiteUtils
         return self::getConfig('themes.dark_mode_forced', false);
     }
 
-    /** Generate one of the current cms site's URLs (tenant parameters come from the context). */
-    public static function route(string $name, mixed $parameters = [], bool $absolute = true): string
+    /** Named route URL of the current cms frontend, never another module's. */
+    public static function route(string $routeName, mixed $parameters = [], bool $absolute = true): string
     {
-        return self::site('route')->route($name, $parameters, $absolute);
+        return self::site('route')->route(Utils::getPluginId(), $routeName, $parameters, $absolute);
     }
 
-    /** Current cms site; another module's site is a programming error. */
+    /** Current cms frontend's site; another module's site is a programming error. */
     private static function site(string $operation = 'config'): Site
     {
-        $site = app(SiteContext::class)->site();
+        $site = app(SiteContext::class)->requireSite($operation);
         $pluginId = Utils::getPluginId();
 
-        if ($site === null) {
-            throw InvalidSiteException::noCurrentSite($operation);
-        }
-
-        if ($site->pluginId !== $pluginId) {
+        if ($site->frontend($pluginId) === null) {
             throw InvalidSiteException::configOutsideSite($pluginId, $site->id());
         }
 

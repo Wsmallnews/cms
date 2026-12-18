@@ -23,7 +23,6 @@ use Wsmallnews\Cms\Filament\Resources\NavigationTypes\Schemas\NavigationTypeForm
 use Wsmallnews\Cms\Models\NavigationType as NavigationTypeModel;
 use Wsmallnews\Cms\Support\Utils;
 use Wsmallnews\FilamentNestedset\Filament\Pages\NestedsetPage;
-use Wsmallnews\Support\Features\Site\Site;
 use Wsmallnews\Support\Filament\Concerns\HasPanelScopedType;
 use Wsmallnews\Support\Filament\Concerns\RequiresConfiguration;
 use Wsmallnews\Support\Filament\Pages\PageConfiguration;
@@ -136,12 +135,6 @@ abstract class Base extends NestedsetPage
         return static::$emptyTipLabel ?? __('sn-cms::cms.navigation_page.empty_tip_label');
     }
 
-    /** Site owning the current navigation page; used by the route-name selector. */
-    public function getNavigationSite(): ?Site
-    {
-        return static::getSite();
-    }
-
     public function getNavigationType(): ?NavigationTypeModel
     {
         $navigationType = $this->resolvePanelType();
@@ -223,8 +216,8 @@ abstract class Base extends NestedsetPage
     protected function nestedScoped(): array
     {
         return [
-            'scope_type' => $this->navigationType?->scope_type,
-            'scope_id' => $this->navigationType?->scope_id,
+            'site' => $this->navigationType?->site,
+            'partition' => $this->navigationType?->partition,
             'type_id' => $this->navigationType?->id,
         ];
     }

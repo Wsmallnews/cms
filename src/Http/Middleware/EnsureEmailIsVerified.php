@@ -8,7 +8,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Wsmallnews\Cms\Support\SiteUtils;
+use Wsmallnews\Cms\Support\FrontendUtils;
 
 class EnsureEmailIsVerified extends BaseEnsureEmailIsVerified
 {
@@ -29,7 +29,7 @@ class EnsureEmailIsVerified extends BaseEnsureEmailIsVerified
 
             return $request->expectsJson()
                 ? abort(403, 'Your email address is not verified.')
-                : redirect(SiteUtils::route('verify.email'));
+                : redirect(FrontendUtils::route('verify.email'));
         }
 
         return $next($request);

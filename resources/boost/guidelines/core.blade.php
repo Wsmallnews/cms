@@ -1,6 +1,6 @@
 ## CMS 包（wsmallnews/cms）
 
-`wsmallnews/cms` 是基于 `wsmallnews/filament-nestedset` 的内容管理系统插件，支持导航管理、文章管理、页面管理和多租户。命名空间根为 `Wsmallnews\Cms`，Blade 视图前缀为 `sn-cms`，配置文件为 `config/sn-cms.php`。
+`wsmallnews/cms` 是基于 `wsmallnews/filament-nestedset` 的内容管理系统插件，支持导航管理、文章管理、页面管理和多租户。命名空间根为 `Wsmallnews\Cms`，Blade 视图前缀为 `sn-cms`，配置文件为 `config/sn/cms.php`。
 
 ### 核心架构
 
@@ -11,16 +11,16 @@
 
 ### 导航类型（NavigationType）
 
-每个导航页面绑定一个 `NavigationType`，定义导航的层级限制和作用域：
+每个导航页面绑定一个 `NavigationType`，定义导航的层级限制和所在分区：
 
 ```php
 // 自动创建导航类型（当 canManage = false 时）
 $navigationType = NavigationType::create([
-    'name' => Str::title($scopeType),
+    'name' => Str::title($this->getPartition()),
     'level' => $level,
     'status' => NavigationTypeStatus::Normal,
-    'scope_type' => $scopeType,
-    'scope_id' => $scopeId,
+    'site' => $site->key,          // 由 panel 派生的站点
+    'partition' => $this->getPartition(),
     'team_id' => $tenantId,
 ]);
 ```
@@ -31,15 +31,14 @@ $navigationType = NavigationType::create([
 php artisan make:filament-nestedset-page
 ```
 
-生成的页面类继承 `Base`，需设置 `$model` 和 `$scopeType`。
+生成的页面类继承 `Base`，需设置 `$model` 与 `$partition`（或覆写 `getDefaultPartition()`）。
 
 #### 静态属性
 
 | 属性 | 类型 | 默认值 | 说明 |
 |---|---|---|---|
 | `$model` | `?string` | `null` | 导航模型类名，**必须设置** |
-| `$scopeType` | `?string` | `null` | 作用域类型，**必须设置** |
-| `$scopeId` | `int` | `0` | 作用域 ID（0 = 全局） |
+| `$partition` | `?string` | `null` | 分区名，空则取页面默认 `main` |
 | `$level` | `?int` | `null` | 嵌套层级限制 |
 | `$canManage` | `bool` | `false` | 是否显示导航类型管理表单 |
 | `$navigationIcon` | `string\|BackedEnum\|null` | `Heroicon::OutlinedBars3BottomLeft` | 导航图标 |
@@ -70,7 +69,7 @@ public function nestedScoped(): array { return []; }
 
 ### 关键可覆盖方法
 
-Base 页面自动通过 `nestedScoped()` 将 `scope_type`、`scope_id`、`type_id` 注入 nestedset 查询，不要手动重复添加这些 scope。`$navigationType` 会自动从配置的 `scopeType` / `scopeId` 解析或创建。
+Base 页面自动通过 `nestedScoped()` 将 `site`、`partition`、`type_id` 注入 nestedset 查询，不要手动重复添加。`$navigationType` 会按当前站点与分区自动解析或创建。
 
 Base 页面覆盖了 `getRecordLabel()`（返回 `$record->name_label`）、`getHeaderActions()` / `getNestedsetActions()`（仅返回 createAction 和 fixNestedsetAction）、以及 `getEloquentQuery()`（追加 `->with(['content'])`）。
 
@@ -87,16 +86,16 @@ class Navigation extends Model
 
     public function getScopeAttributes(): array
     {
-        return ['team_id', 'scope_type', 'scope_id', 'type_id'];
+        return ['team_id', 'site', 'partition', 'type_id'];
     }
 }
 ```
 
-`Navigation` 模型的 `getScopeAttributes()` 返回 `['scope_type', 'scope_id', 'type_id']`，多租户时追加 `'team_id'`。不要将 `type_id` 忽略，否则 scoped 查询会遗漏导航类型过滤。
+`Navigation` 模型的 `getScopeAttributes()` 返回 `['site', 'partition', 'type_id']`，多租户时追加 `'team_id'`。不要将 `type_id` 忽略，否则 scoped 查询会遗漏导航类型过滤。
 
 ### Post 资源
 
-PostResource 提供文章的 CRUD 管理，支持 Scopeable、定时调度和评论/点赞集成：
+PostResource 提供文章的 CRUD 管理，支持站点/分区、定时调度和评论/点赞集成：
 
 ```php
 use Wsmallnews\Cms\Filament\Resources\Posts\BaseResource;
@@ -207,7 +206,7 @@ SiteRoutes::extend('sn-cms', CmsFrontendRoutes::SLOT_AUTH, function (Site $site)
 | `SLOT_GUEST` | `cms-guest:{guard}` | 仅未登录用户 |
 | `SLOT_AUTH` | `cms-auth:{guard}` | 必须登录 |
 
-- 回调**每个站点执行一次**，拿到当前 `Site`；路由名最终是 `sn-cms.{siteKey}.aaa.my-posts`；
+- 回调**每个站点执行一次**，拿到当前 `Site`；路由名最终是 `sn.cms.{siteKey}.aaa.my-posts`；
 - `SLOT_PUBLIC` 在 `pages/{slug}` 和搜索页之前执行，**不要注册 catch-all**，也不要复用内置路由名；
 - 槽位词表属于 cms（shop 等模块定义自己的槽位），support 只负责按 `module + slot` 存回调。
 
@@ -226,7 +225,7 @@ SiteRoutes::extend('sn-cms', CmsFrontendRoutes::SLOT_AUTH, function (Site $site)
 
 内置页面（`Livewire\Post\Posts` / `Post`）不传，全部走 base。`related-scope-suffix` 与后台条目的 `related_scope_suffix` 是同一语义，但两端各自声明：前端没有「资源实例」可继承，分区页面由宿主自己负责。
 
-导航树（`components.navigation.navigation` / `components.footer`）用 `typeScopeable()` 决定数据空间：页头跟自身 `getScopeable()`，footer 固定 `::footer`。
+导航树（`components.navigation.navigation` / `components.footer`）用 `typePartition()` 决定分区：页头跟自身 `partition()`，footer 固定 `footer`。
 
 ### 定时调度
 
@@ -252,30 +251,28 @@ ScheduledTask::scheduleRepeater('sn_post');
 | 方法 | 说明 |
 |---|---|
 | `getConfig(string $name, $default)` | 只读配置文件，必须写完整路径（`options.feed.limit` / `contents.post.types`）；根取 `getPluginId()` |
-| `getPluginId()` | 模块 id / 配置根（`config/{pluginId}.php`） |
-| `getScopeableContext()` | 由当前 Site 派生 ScopeableContext 值对象 |
-| `getScopeable()` | 返回 `['scope_type' => '...', 'scope_id' => 0]` |
-| `getScopeType()` | 获取默认 scope_type |
-| `getScopeId()` | 获取默认 scope_id |
+| `getPluginId()` | 模块 id / 配置根（`sn.cms`） |
 | `getModel(string $name, bool $shouldException = true)` | 获取配置的模型类名 |
 | `getPostModel()` | `getModel('post')` 快捷方式 |
 | `getNavigationModel()` | `getModel('navigation')` 快捷方式 |
 | `getNavigationTypeModel()` | `getModel('navigation_type')` 快捷方式 |
-| `getFileDirectory(?string $type)` | 获取文件目录（自动追加日期） |
+| `getLinkModel()` / `getCompositionModel()` / `getTagModel()` | 对应模型快捷方式 |
+| `getFlagEnum()` | 内容标记枚举类名 |
 
-`Wsmallnews\Cms\Support\SiteUtils` — 当前站点（无站点上下文抛 `InvalidSiteException`）。**只用于没有 Livewire 组件实例的地方**（布局、Blade 容器组件、中间件、模型、注册期闭包）；Livewire 组件类及其内容视图优先 `$this->siteOption()` / `$this->themeOption()` / `$this->searchOption()` / `$this->getLayout()` / `$this->site()?->route()`。
+上传目录统一调用 `Wsmallnews\Support\Support\Utils::getFileDirectory('cms/posts')`，路径为 `sn/{site}/cms/posts/{Ymd}`，包内不再提供 `getFileDirectory()`。
+
+`Wsmallnews\Cms\Support\FrontendUtils` — 当前 cms frontend（无站点或 frontend 上下文抛 `InvalidSiteException`）。没有页面组件实例时（布局、Blade 容器组件、中间件、模型、注册期闭包）直接调用；页面级 `Livewire\Base::snRoute()` 也委托它。页面级 Livewire 组件及其内容视图用 `$this->getFrontendOption()` / `$this->themeOption()` / `$this->searchOption()` / `$this->getLayout()` / `$this->snRoute()`；公共组件不要用 `snRoute()`，路由名由调用方通过 `HasCustomRoutes` 注入。
 
 | 方法 | 说明 |
 |---|---|
-| `getConfig(string $name, $default)` | 站点 options > `config("{pluginId}.options.*")` |
-| `getSite()` | 当前 cms 站点（跨模块站点抛异常） |
+| `getConfig(string $name, $default)` | frontend options > `config("{pluginId}.options.*")` |
 | `getCommentConfig(string $module, ?string $key, $default)` | comments 节的模块配置 |
 | `getDefaultDarkMode()` / `hasDarkMode()` / `hasDarkModeForced()` | 主题暗黑开关（布局视图用） |
-| `route(string $name, $params, $absolute)` | 当前站点 URL（路由前缀 + 租户参数） |
+| `route(string $routeName, $params, $absolute)` | 当前 cms 前端的命名路由 URL（自动带路由前缀） |
 
-`HasCmsConfig`（Livewire 组件内）另提供 `navigationOption()` / `themeOption()` / `searchOption()` / `commentOption()` / `getLayout()` / `getPageContainer()` / `isDesktopParentClickable()`。
+`HasCmsConfig`（Livewire 组件内）提供 `navigationOption()` / `themeOption()` / `searchOption()` / `commentOption()` / `getLayout()` / `getPageContainer()` / `isDesktopParentClickable()`；页面级 `Livewire\Base` 另提供 `snRoute()`，公共组件不继承它。
 
-注册期/命令已持有 `Site` 时，直接 `$site->route()` / `$site->getOption()`，不要依赖当前上下文。
+注册期/命令已持有 `Site` 时，直接 `$site->route($module, $routeName)` / `$site->getFrontendOption()`，不要依赖当前上下文。
 
 ### 正确命名空间速查
 
@@ -301,8 +298,8 @@ ScheduledTask::scheduleRepeater('sn_post');
 
 - **模型必须 use `NodeTrait`**，否则 `mount()` 抛出 `NestedsetException`。
 - **`$level` 设置为 `1` 时只能有根节点**，至少 `2` 才能选择父级。
-- **`$scopeType` 必须设置**，否则无法正确过滤导航数据。
-- **多租户 scope 需要模型定义 `getScopeAttributes()`**，返回的字段必须包含 `team_id`。
+- **分区必须一致**：页面登记的 `partition` 与导航行、导航类型必须相同，否则查不到数据。
+- **多租户需要模型定义 `getScopeAttributes()`**，返回的字段必须包含 `site`、`partition`、`team_id`。
 - **`CanPagination` 已包含 `WithPagination`**，不要在 Livewire 组件中重复 `use WithPagination`。
 - **counter 字段使用 JSON 格式**，模型中需配合 support 包的 `CounterCast` 使用。
-- **`Utils` 所有方法都是静态的**；文件配置用 `Utils::getConfig()`。请求期站点配置/路由：Livewire 组件类与内容视图用 `$this->siteOption()` / `$this->themeOption()` / `$this->getLayout()` / `$this->site()?->route()`；布局、Blade 容器组件（`<x-dynamic-component>`）、中间件、模型等无组件实例处才用 `SiteUtils::getConfig()` / `SiteUtils::route()`（见 `Cms\Support\SiteUtils`）。已持有 Site 时直接 `$site->getOption()` / `$site->route()`。`Utils::route()` 已删除，删掉 firstSite 兜底后无站点上下文会直接抛异常。
+- **`Utils` 所有方法都是静态的**；文件配置用 `Utils::getConfig()`。请求期 frontend 配置/路由：页面级 Livewire 组件与内容视图用 `$this->getFrontendOption()` / `$this->themeOption()` / `$this->getLayout()` / `$this->snRoute()`；布局、Blade 容器组件（`<x-dynamic-component>`）、中间件、模型等无组件实例处才用 `FrontendUtils::getConfig()` / `FrontendUtils::route()`（见 `Cms\Support\FrontendUtils`）。已持有 Site 时直接 `$site->getFrontendOption()` / `$site->route($module, $routeName)`。`Utils::route()` 已删除，删掉 firstSite 兜底后无站点上下文会直接抛异常。

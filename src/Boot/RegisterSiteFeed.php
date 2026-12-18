@@ -7,7 +7,6 @@ use Wsmallnews\Cms\Settings\GeneralSettings;
 use Wsmallnews\Cms\Support\Utils;
 use Wsmallnews\Support\Facades\Feed;
 use Wsmallnews\Support\Features\Site\Site;
-use Wsmallnews\Support\Features\Site\SiteRegistry;
 use Wsmallnews\Support\Features\Site\SiteService;
 
 /**
@@ -23,13 +22,13 @@ final class RegisterSiteFeed extends SiteService
         $module = app(CmsPlugin::class)->getId();
 
         // 本站关闭 feed：不注册任何流（模块优先结构下，未注册即空）
-        if (! $site->getOption('feed.enabled', true)) {
+        if (! $site->getFrontendOption($module, 'feed.enabled', true)) {
             return;
         }
 
         // 站点 feed 整节透传（enabled 是启用门控，不进配置），行为参数 uri/limit 等经 resolveConfig 统一解析；
         // 频道元数据站点声明优先，未声明时用 GeneralSettings 闭包兜底
-        $config = collect($site->getOption('feed', []))->except('enabled')->all();
+        $config = collect($site->getFrontendOption($module, 'feed', []))->except('enabled')->all();
         $config['title'] ??= function () {
             $general = app(GeneralSettings::class);
 
@@ -40,7 +39,7 @@ final class RegisterSiteFeed extends SiteService
 
             return filled($general->seo_description) ? $general->seo_description : $general->site_slogan;
         };
-        $config['link'] ??= fn () => $site->route('index');
+        $config['link'] ??= fn () => $site->route($module, 'index');
 
         Feed::config($module, $config, $site)->register($module, 'posts', [
             'title' => function () {
@@ -55,17 +54,17 @@ final class RegisterSiteFeed extends SiteService
 
                 return filled($general->seo_description) ? $general->seo_description : $general->site_slogan;
             },
-            'link' => fn () => $site->route('index'),
+            'link' => fn () => $site->route($module, 'index'),
             'items' => fn (): iterable => Utils::getPostModel()::query()
                 ->published()
-                ->forScopeable(app(SiteRegistry::class)->scopeableFor($site))
+                ->forSite($site->key)
                 ->orderByDesc('published_at')
                 ->orderByDesc('id')
-                ->limit((int) Feed::resolveConfig($site, 'limit', 50))
+                ->limit((int) Feed::resolveConfig($module, $site, 'limit', 50))
                 ->get(['id', 'slug', 'title', 'description', 'published_at'])
                 ->map(fn ($post): array => [
                     'title' => $post->title ?? '',
-                    'url' => $site->route('posts.show', $post),
+                    'url' => $site->route($module, 'posts.show', $post),
                     'description' => $post->description,
                     'updated_at' => $post->published_at,
                 ])

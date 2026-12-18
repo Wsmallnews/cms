@@ -48,7 +48,7 @@ class RelatedPosts extends Base
 
         return Utils::getPostModel()::query()
             ->published()
-            ->forScopeable($this->getScopeable())
+            ->siteContext($this->partition())
             ->categoryIds($categoryIds)
             ->when(filled($this->post?->id), fn ($query) => $query->whereKeyNot($this->post->id))
             ->with(['media'])

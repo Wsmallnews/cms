@@ -5,7 +5,7 @@ namespace Wsmallnews\Cms\Livewire;
 use Wsmallnews\Support\Facades\Seo;
 
 /**
- * 全局搜索结果页（sn-cms.options.search.display = 'page' 时由搜索框跳转进入）。
+ * 全局搜索结果页（sn.cms.options.search.display = 'page' 时由搜索框跳转进入）。
  * 页面布局与路由由 cms 定义，结果区由 support 的核心组件渲染。
  */
 class Search extends Base

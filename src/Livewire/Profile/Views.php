@@ -11,8 +11,8 @@ class Views extends Base
     {
         Seo::title(__('sn-cms::cms.sidebar.profile_views'))->robots('noindex');
         $breadcrumbs = [
-            ['label' => __('sn-cms::cms.sidebar.profile'), 'url' => $this->site()?->route('profile')],
-            ['label' => __('sn-cms::cms.sidebar.profile_views'), 'url' => $this->site()?->route('profile.views')],
+            ['label' => __('sn-cms::cms.sidebar.profile'), 'url' => $this->snRoute('profile')],
+            ['label' => __('sn-cms::cms.sidebar.profile_views'), 'url' => $this->snRoute('profile.views')],
         ];
 
         return view($this->getThemeView('profile.views'), [

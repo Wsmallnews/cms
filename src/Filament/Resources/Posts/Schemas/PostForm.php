@@ -12,7 +12,9 @@ use Livewire\Component;
 use Wsmallnews\Cms\Enums\PostStatus;
 use Wsmallnews\Cms\Support\Utils;
 use Wsmallnews\Support\Facades\ScheduledTask;
+use Wsmallnews\Support\Features\Site\SiteContext;
 use Wsmallnews\Support\Filament\Forms\FormComponents;
+use Wsmallnews\Support\Support\Utils as SupportUtils;
 
 class PostForm
 {
@@ -43,9 +45,9 @@ class PostForm
                 // 多选分类
                 SelectTree::make('categories')->label(__('sn-cms::cms.post_form.categories'))
                     ->relationship(relationship: 'categories', titleAttribute: 'name', parentAttribute: 'parent_id', modifyQueryUsing: function ($query, Component $livewire) {
-                        return $query->forScopeable($livewire::getRelatedScopeable('categories'));
+                        return $query->siteContext($livewire::getRelatedPartition('categories'));
                     }, modifyChildQueryUsing: function ($query, Component $livewire) {
-                        return $query->forScopeable($livewire::getRelatedScopeable('categories'));
+                        return $query->siteContext($livewire::getRelatedPartition('categories'));
                     })
                     ->searchable()
                     ->enableBranchNode()
@@ -63,7 +65,7 @@ class PostForm
                 Forms\Components\TextInput::make('slug')
                     ->label('Slug')
                     ->scopedUnique(modifyQueryUsing: function (Builder $query, Component $livewire): Builder {
-                        return $query->forScopeable($livewire::getScopeable());
+                        return $query->siteContext($livewire::getPartition());
                     })
                     ->required()
                     ->maxLength(255),
@@ -90,7 +92,7 @@ class PostForm
                     ->label(__('sn-cms::cms.post_form.main_image'))->required()
                     ->customProperties(function (Component $livewire) {
                         return [
-                            ...$livewire::getScopeable(),
+                            ...['site' => app(SiteContext::class)->requireSite()->key, 'partition' => $livewire::getPartition()],
                             'team_id' => current_tenant()?->id,
                         ];
                     })
@@ -99,7 +101,7 @@ class PostForm
                     ->label(__('sn-cms::cms.post_form.carousel_images'))
                     ->customProperties(function (Component $livewire) {
                         return [
-                            ...$livewire::getScopeable(),
+                            ...['site' => app(SiteContext::class)->requireSite()->key, 'partition' => $livewire::getPartition()],
                             'team_id' => current_tenant()?->id,
                         ];
                     })
@@ -108,7 +110,7 @@ class PostForm
                 FormComponents::contentTypeGroup(
                     types: Utils::getConfig('contents.post.types'),
                     defaultType: Utils::getConfig('contents.post.default_type'),
-                    directory: Utils::getFileDirectory('contents'),
+                    directory: SupportUtils::getFileDirectory('cms/contents'),
                 )->columnSpanFull(),
             ])->columns(2)->columnSpanFull(),
 

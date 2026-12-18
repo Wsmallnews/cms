@@ -8,11 +8,11 @@ use Filament\Actions\RestoreAction;
 use Filament\Resources\Pages\EditRecord;
 use Wsmallnews\Cms\Enums\PostStatus;
 use Wsmallnews\Cms\Filament\Resources\Posts\PostResource;
-use Wsmallnews\Support\Filament\Resources\Concerns\Pages\ForwardsResourceScope;
+use Wsmallnews\Support\Filament\Resources\Concerns\Pages\ForwardsResourceDataSpace;
 
 class EditPost extends EditRecord
 {
-    use ForwardsResourceScope;
+    use ForwardsResourceDataSpace;
 
     protected static string $resource = PostResource::class;
 

@@ -2,6 +2,7 @@
 
 namespace Wsmallnews\Cms\Boot;
 
+use Wsmallnews\Cms\CmsPlugin;
 use Wsmallnews\Cms\Support\CmsFrontendRoutes;
 use Wsmallnews\Support\Features\Site\Site;
 use Wsmallnews\Support\Features\Site\SiteService;
@@ -11,8 +12,10 @@ final class RegisterSiteRoutes extends SiteService
 {
     public function register(Site $site): void
     {
-        if ($site->routable) {
-            CmsFrontendRoutes::register($site);
+        $frontend = $site->frontend(app(CmsPlugin::class)->getId());
+
+        if ($frontend?->routable) {
+            CmsFrontendRoutes::register($site, $frontend);
         }
     }
 }

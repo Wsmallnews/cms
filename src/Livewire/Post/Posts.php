@@ -21,8 +21,8 @@ class Posts extends Base
         Seo::title(__('sn-cms::cms.frontend.posts_list'));
 
         $breadcrumbs = [
-            ['label' => __('sn-cms::cms.frontend.home'), 'url' => $this->site()?->route('index')],
-            ['label' => __('sn-cms::cms.frontend.posts_list'), 'url' => $this->site()?->route('posts')],
+            ['label' => __('sn-cms::cms.frontend.home'), 'url' => $this->snRoute('index')],
+            ['label' => __('sn-cms::cms.frontend.posts_list'), 'url' => $this->snRoute('posts')],
         ];
 
         return view($this->getThemeView('post.posts'), [

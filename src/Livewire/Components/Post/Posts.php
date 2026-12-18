@@ -23,10 +23,10 @@ class Posts extends Base
     use HasCustomRoutes;
     use WithoutUrlPagination;
 
-    /** Categories default to the site base; declare relatedScopeSuffix to partition them. */
-    protected function typeScopeable(): array
+    /** Categories default to this component's partition; declare relatedPartition to move them. */
+    protected function typePartition(): string
     {
-        return $this->getRelatedScopeable('categories');
+        return $this->partitionOf('categories');
     }
 
     public int | array | null $categoryIds = [];
@@ -79,7 +79,7 @@ class Posts extends Base
         $allCategories = filled($categoryIds) ? $this->getCategoryIds($categories) : collect([]);
 
         // 查询图文
-        $query = Utils::getPostModel()::forScopeable($this->getScopeable())->published()->with(['media', 'categories'])
+        $query = Utils::getPostModel()::siteContext($this->partition())->published()->with(['media', 'categories'])
             ->when($allCategories->isNotEmpty(), function ($query) use ($allCategories) {
                 $query->categoryIds($allCategories);
             })
@@ -134,8 +134,8 @@ class Posts extends Base
             'flag' => $this->flag,
             'categoryIds' => json_encode($this->categoryIds),
             'categoryId' => $this->categoryId,
-            'relatedScopeSuffix' => $this->relatedScopeSuffix,
-            ...$this->getScopeable(),
+            'relatedPartition' => $this->relatedPartition,
+            ...['site' => $this->siteKey(), 'partition' => $this->partition()],
         ]));
     }
 }

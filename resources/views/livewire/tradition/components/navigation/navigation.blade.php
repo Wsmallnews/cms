@@ -189,13 +189,14 @@
 
     {{-- 移动端菜单展开时，顶部显示全局搜索和登录注册/个人信息（lg 以下；桌面端在页头）。
         pr-16 给右上角关闭按钮让位，避免压住输入框 --}}
-    @if ($this->siteOption('search.enabled', true))
+    @if ($this->getFrontendOption('search.enabled', true))
         <div class="sn-cms-nav-search-strip w-full fixed inset-x-0 top-0 z-20 pl-4 pr-16 pt-5 pb-4 lg:hidden"
             x-cloak x-show="mobileMenuIsOpen"
         >
             <livewire:sn-support::components.search
+                :module="app(\Wsmallnews\Cms\CmsPlugin::class)->getId()"
                 :limit="5"
-                :display="$this->siteOption('search.display')"
+                :display="$this->getFrontendOption('search.display')"
                 placeholder="{{ __('sn-cms::cms.frontend.search_placeholder') }}"
             />
         </div>

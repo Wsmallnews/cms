@@ -5,11 +5,11 @@ namespace Wsmallnews\Cms\Filament\Resources\Links\Pages;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 use Wsmallnews\Cms\Filament\Resources\Links\LinkResource;
-use Wsmallnews\Support\Filament\Resources\Concerns\Pages\ForwardsResourceScope;
+use Wsmallnews\Support\Filament\Resources\Concerns\Pages\ForwardsResourceDataSpace;
 
 class EditLink extends EditRecord
 {
-    use ForwardsResourceScope;
+    use ForwardsResourceDataSpace;
 
     protected static string $resource = LinkResource::class;
 

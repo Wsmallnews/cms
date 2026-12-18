@@ -13,8 +13,8 @@ class Post extends Base
     public function render()
     {
         $breadcrumbs = [
-            ['label' => __('sn-cms::cms.frontend.home'), 'url' => $this->site()?->route('index')],
-            ['label' => __('sn-cms::cms.frontend.post_detail'), 'url' => $this->site()?->route('posts.show', $this->slug)],
+            ['label' => __('sn-cms::cms.frontend.home'), 'url' => $this->snRoute('index')],
+            ['label' => __('sn-cms::cms.frontend.post_detail'), 'url' => $this->snRoute('posts.show', $this->slug)],
         ];
 
         // purpose 侧栏（post-sidebar）：槽位注册的 context 提供者按路由参数解析当前文章，
@@ -25,8 +25,7 @@ class Post extends Base
             'post-sidebar',
             app(CmsPlugin::class)->getId(),
             params: ['slug' => $this->slug],
-            site: $this->site(),
-            pageScopeable: $this->getScopeable(),
+            pagePartition: $this->partition(),
         );
 
         return view($this->getThemeView('post.post'), [

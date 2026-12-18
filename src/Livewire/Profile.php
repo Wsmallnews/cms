@@ -10,7 +10,7 @@ class Profile extends Base
     {
         Seo::title(__('sn-cms::cms.frontend.profile'))->robots('noindex');
         $breadcrumbs = [
-            ['label' => __('sn-cms::cms.frontend.profile'), 'url' => $this->site()?->route('profile')],
+            ['label' => __('sn-cms::cms.frontend.profile'), 'url' => $this->snRoute('profile')],
         ];
 
         return view($this->getThemeView('profile'), [

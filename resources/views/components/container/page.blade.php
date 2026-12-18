@@ -18,25 +18,26 @@
 
     // 未开启暗黑或强制暗黑时，用户菜单不显示主题切换
     $switchDarkMode = $this->themeOption('dark_mode', false) && ! $this->themeOption('dark_mode_forced', false);
-    $guard = $this->siteOption('auth.guard', 'web');
+    $guard = $this->getFrontendOption('auth.guard', 'web');
 
-    $loginUrl = $this->site()?->route('login');
-    $registerUrl = $this->site()?->route('register');
+    $loginUrl = $this->snRoute('login');
+    $registerUrl = $this->snRoute('register');
 
     $navStyle = $this->navigationOption('style', 'primary');
 
-    // 站点主 scope：容器与内嵌组件各自从 SiteContext 派生，此处供 NavigationContext 定位分区
-    $scopeable = app(SiteContext::class)->scopeableOrDefault();
+    // 站点与分区：容器与内嵌组件各自从 SiteContext 派生，此处供 NavigationContext 定位导航
+    $siteKey = app(SiteContext::class)->requireSite()->key;
+    $partition = $this->partition();
 
     // 导航分区装饰：当前请求匹配到导航时，显示该分区 banner（通栏，自身无图继承最近祖先）
-    $sectionBannerUrl = app(NavigationContext::class)->bannerUrl($scopeable['scope_type'], $scopeable['scope_id']);
+    $sectionBannerUrl = app(NavigationContext::class)->bannerUrl($siteKey, $partition);
 
-    // 兄弟导航开关与形态由 sn-cms.php navigation 段配置：
+    // 兄弟导航开关与形态由 sn.cms.php navigation 段配置：
     // - top = 内容上方（PC 按钮排 / 手机手风琴卡片），间距由 sn-page 的 gap 提供
     // - sidebar = 左侧分栏（lg 4 列 / xl 5 列，主列 3/4；lg 以下侧栏卡片在内容上方堆叠）
     $brothersEnabled = $this->navigationOption('brothers_enabled', true);
     $brothersLayout = $this->navigationOption('brothers_layout', 'top');
-    $hasBrothers = $brothersEnabled && app(NavigationContext::class)->hasBrothers($scopeable['scope_type'], $scopeable['scope_id']);
+    $hasBrothers = $brothersEnabled && app(NavigationContext::class)->hasBrothers($siteKey, $partition);
 @endphp
 
 <div {{ $attributes->merge(['class' => 'sn-cms-container-page w-full flex flex-col h-dvh']) }}>
@@ -58,6 +59,7 @@
                 @if ($searchEnabled)
                     <div class="w-56 xl:w-64 focus-within:w-80 transition-[width] duration-300 ease-in-out">
                         <livewire:sn-support::components.search
+                            :module="app(\Wsmallnews\Cms\CmsPlugin::class)->getId()"
                             :limit="5"
                             :display="$searchDisplay"
                             placeholder="{{ __('sn-cms::cms.frontend.search_placeholder') }}"
@@ -142,7 +144,7 @@
             </div>
         </div>
 
-        {{-- 页脚：footer 子 scope 由组件自声明（getScopeSuffix），站点注册表解析 --}}
+        {{-- 页脚：footer 子 scope 由组件自声明（getPartition），站点注册表解析 --}}
         <livewire:sn-cms::components.footer />
     </div>
 </div>

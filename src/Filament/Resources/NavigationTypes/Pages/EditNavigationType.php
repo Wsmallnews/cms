@@ -8,11 +8,11 @@ use Filament\Actions\RestoreAction;
 use Filament\Resources\Pages\EditRecord;
 use Wsmallnews\Cms\Filament\Pages\Navigation\Widgets\Navigation as NavigationWidget;
 use Wsmallnews\Cms\Filament\Resources\NavigationTypes\NavigationTypeResource;
-use Wsmallnews\Support\Filament\Resources\Concerns\Pages\ForwardsResourceScope;
+use Wsmallnews\Support\Filament\Resources\Concerns\Pages\ForwardsResourceDataSpace;
 
 class EditNavigationType extends EditRecord
 {
-    use ForwardsResourceScope;
+    use ForwardsResourceDataSpace;
 
     protected static string $resource = NavigationTypeResource::class;
 
@@ -28,7 +28,9 @@ class EditNavigationType extends EditRecord
     protected function getFooterWidgets(): array
     {
         return [
-            NavigationWidget::make(['siteId' => static::getResource()::getSite()?->id()]),
+            NavigationWidget::make([
+                'moduleId' => static::getModuleId(),
+            ]),
         ];
     }
 }

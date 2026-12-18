@@ -77,7 +77,7 @@ php artisan vendor:publish --tag="cms-views"
 
 ## Configuration
 
-The package configuration lives in `config/sn-cms.php`:
+The package configuration lives in `config/sn/cms.php`:
 
 ```php
 return [

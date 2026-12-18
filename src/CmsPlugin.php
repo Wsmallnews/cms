@@ -20,11 +20,10 @@ class CmsPlugin implements Plugin
 
     public function register(Panel $panel): void
     {
-        if ($this->siteConfigs === []) {
-            throw new InvalidArgumentException(
-                'CmsPlugin requires at least one explicit site(). Example: '
-                . 'CmsPlugin::make()->site("main", fn (SiteConfig $site) => $site->prefix("cms"))'
-            );
+        // 站点由 panel 派生，cms 只决定自己的前端入口（前缀/域名/guard）。
+        // 没声明 frontend 时按插件短名 "cms" 挂一个即可。
+        if ($this->frontendConfig === null) {
+            $this->frontend();
         }
 
         $this->registerSiteComponents($panel);

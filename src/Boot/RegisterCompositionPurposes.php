@@ -22,9 +22,9 @@ final class RegisterCompositionPurposes
                 'default' => 'right',
                 // pageContext 提供者：路由参数（slug）→ 当前文章，供 related-posts 等 context 消费者使用。
                 // 路由壳据此保持薄壳（不感知 Post 模型），provider 未命中（文章不存在）返回 null 由渲染链剔除。
-                // 收调用页面的 scopeable（渲染器已解析：页面分区 ?? 站点 base）；无解析来源时收 null，返回空上下文
-                'pageContext' => function (array $params, ?array $scopeable): array {
-                    if ($scopeable === null) {
+                // 收调用页面的数据空间（渲染器已解析：页面分区 ?? 站点 base）；无解析来源时收 null，返回空上下文
+                'pageContext' => function (array $params, ?array $dataSpace): array {
+                    if ($dataSpace === null) {
                         return ['post' => null];
                     }
 
@@ -33,7 +33,7 @@ final class RegisterCompositionPurposes
                     return [
                         'post' => $postModel::query()
                             ->published()
-                            ->forScopeable($scopeable)
+                            ->forSite($dataSpace['site'])
                             ->where((new $postModel)->getRouteKeyName(), $params['slug'] ?? null)
                             ->first(),
                     ];

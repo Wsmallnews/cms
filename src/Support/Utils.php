@@ -24,15 +24,15 @@ class Utils
 
     /**
      * Read module config by its full path, e.g. 'options.feed.limit' or
-     * 'contents.post.types'. Never reads site options — use
-     * {@see SiteUtils::getConfig()} for the current site.
+     * 'contents.post.types'. Never reads frontend options — use
+     * {@see FrontendUtils::getConfig()} for the current cms frontend.
      *
      * @param  string  $name  Full config path under the module root
      * @param  mixed  $default  Default value if not found
      */
     public static function getConfig(string $name, mixed $default = null): mixed
     {
-        return config(self::getPluginId() . ".{$name}", $default);
+        return config("sn.cms.{$name}", $default);
     }
 
     /**
@@ -95,7 +95,7 @@ class Utils
     }
 
     /**
-     * Get composition model class（实体在 support 包，经 sn-support.models.composition 可替换）.
+     * Get composition model class（实体在 support 包，经 sn.support.models.composition 可替换）.
      *
      * @return string \Wsmallnews\Support\Models\Composition
      */
@@ -115,22 +115,12 @@ class Utils
     }
 
     /**
-     * 获取 flag enum 类（可经 sn-cms.enums.post_flag 配置替换，须实现 PostFlagContract）。
+     * 获取 flag enum 类（可经 sn.cms.enums.post_flag 配置替换，须实现 PostFlagContract）。
      *
      * @return class-string<PostFlagContract>
      */
     public static function getFlagEnum(): string
     {
         return self::getConfig('enums.post_flag', PostFlag::class);
-    }
-
-    /**
-     * Get file directory path with optional type and date.
-     *
-     * @param  string|null  $type  Directory type
-     */
-    public static function getFileDirectory(?string $type = null): string
-    {
-        return self::getConfig('file_directory', 'sn/cms/') . ($type ? $type . '/' : '') . date('Ymd');
     }
 }

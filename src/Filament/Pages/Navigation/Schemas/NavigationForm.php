@@ -12,7 +12,6 @@ use Livewire\Component;
 use Wsmallnews\Cms\Enums\NavigationStatus;
 use Wsmallnews\Cms\Enums\NavigationType as NavigationTypeEnum;
 use Wsmallnews\Cms\Support\NavigationRouteOptions;
-use Wsmallnews\Cms\Support\Utils;
 use Wsmallnews\Support\Filament\Forms\FormComponents;
 use Wsmallnews\Support\Support\Utils as SupportUtils;
 
@@ -80,7 +79,7 @@ class NavigationForm
                 ->schema([
                     FormComponents::plainImageUpload('options.icon_src')
                         ->label(__('sn-cms::cms.navigation_form.image_icon'))
-                        ->directory(Utils::getFileDirectory('icons'))
+                        ->directory(SupportUtils::getFileDirectory('cms/icons'))
                         ->automaticallyResizeImagesMode('cover')
                         ->imageAspectRatio('1:1')
                         ->automaticallyCropImagesToAspectRatio()
@@ -89,7 +88,7 @@ class NavigationForm
                         ->uploadingMessage(__('sn-cms::cms.navigation_form.image_icon_uploading')),
                     FormComponents::plainImageUpload('options.active_icon_src')
                         ->label(__('sn-cms::cms.navigation_form.active_image_icon'))
-                        ->directory(Utils::getFileDirectory('icons'))
+                        ->directory(SupportUtils::getFileDirectory('cms/icons'))
                         ->automaticallyResizeImagesMode('cover')
                         ->imageAspectRatio('1:1')
                         ->automaticallyCropImagesToAspectRatio()
@@ -110,15 +109,19 @@ class NavigationForm
                 ->placeholder(__('sn-cms::cms.navigation_form.page_placeholder'))
                 ->options(function (Component $livewire): array {
                     return SupportUtils::getPageModel()::query()
-                        ->forScopeable($livewire::getRelatedScopeable('pages'))
+                        ->siteContext($livewire::getRelatedPartition('pages'))
                         ->orderBy('order_column')
                         ->get(['id', 'title', 'slug'])
                         ->mapWithKeys(fn ($page) => [$page->id => "{$page->title}（{$page->slug}）"])
                         ->all();
                 })
                 // A page may be hidden or soft-deleted after being bound: keep its label readable.
-                ->getOptionLabelUsing(function ($value): ?string {
-                    $page = SupportUtils::getPageModel()::query()->withTrashed()->whereKey($value)->first();
+                ->getOptionLabelUsing(function (Component $livewire, $value): ?string {
+                    $page = SupportUtils::getPageModel()::query()
+                        ->withTrashed()
+                        ->whereKey($value)
+                        ->siteContext($livewire::getRelatedPartition('pages'))
+                        ->first();
 
                     return $page ? "{$page->title}（{$page->slug}）" : null;
                 })
@@ -131,7 +134,7 @@ class NavigationForm
                 ->label(__('sn-cms::cms.navigation_form.banner'))
                 ->customProperties(function (Component $livewire) {
                     return [
-                        ...$livewire->getScopeable(),
+                        ...['site' => $livewire->siteKey(), 'partition' => $livewire->partition()],
                         'team_id' => current_tenant()?->id,
                     ];
                 })
@@ -158,7 +161,7 @@ class NavigationForm
             Forms\Components\Select::make('options.route')
                 ->label(__('sn-cms::cms.navigation_form.route_name'))
                 ->placeholder(__('sn-cms::cms.navigation_form.route_name_placeholder'))
-                ->options(fn (Component $livewire): array => NavigationRouteOptions::forSite($livewire->getNavigationSite()))
+                ->options(fn (Component $livewire): array => NavigationRouteOptions::options((string) $livewire->getModuleId()))
                 ->searchable()
                 ->preload()
                 ->required()

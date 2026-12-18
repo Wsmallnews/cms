@@ -63,18 +63,13 @@ return [
             ],
             GeneralSettingPage::class,
             NavigationPage::class,
-            // Footer 导航的子 scope 由页面类 getScopeSuffix() 自述（返回 'footer'）。
+            // Footer 导航的子 scope 由页面类 getDefaultPartition() 自述（返回 'footer'）。
             FooterNavigationPage::class,
 
             // comment 提供页面类；cms 持有 cms 站点维度的实例。
             // CommentPage::class,
         ],
     ],
-
-    /**
-     * 文件基础目录，会自动拼接当前年月日 (仅用于 filament 默认上传组件 (Forms\Components\FileUpload))
-     */
-    'file_directory' => 'sn/cms/',
 
     /**
      * 内容表单配置（FormComponents::contentTypeGroup）
@@ -130,12 +125,12 @@ return [
     ],
 
     /**
-     * 站点行为默认值。站点通过 CmsPlugin::site()->options() 显式覆盖；
-     * 未覆盖的键由 SiteContext::getConfig('sn-cms', ...) 从这里兜底。
+     * 模块行为默认值。插件注册 frontend 时通过 FrontendConfig::options() 显式覆盖；
+     * 未覆盖的键由 Frontend::getOptions() 从这里兜底。
      */
     'options' => [
         /**
-         * 各站共用的默认 URI；站点可在 site()->options(['route_uris' => [...]]) 覆盖单条。
+         * 各站共用的默认 URI；站点可在 frontend options 里用 route_uris 覆盖单条。
          */
         'route_uris' => [
             'index' => '/',
@@ -228,7 +223,7 @@ return [
          *
          * 本节除 enabled 外的键整节透传到搜索注册表（Search::config）：模块想覆盖哪些
          * search 配置就写哪些键（声明 null = 不覆盖），未写的键走全局兜底
-         * config('sn-support.search.*')。可覆盖键清单见 support 包 config/sn-support.php
+         * config('sn.support.search.*')。可覆盖键清单见 support 包 config/sn/support.php
          * 的 search 节，如：engine / display / terms_operator / show_search_button /
          * limit / split_terms / case_insensitive / debounce
          * （page 由本包结果页路由闭包兜底，通常无需声明）
@@ -244,8 +239,8 @@ return [
          * 站点 sitemap（{prefix}/sitemap.xml 端点与来源注册）
          *
          * enabled 之外的键整节透传到 sitemap 注册表（Sitemap::config）：
-         * site options 或本节的键覆盖 support 兜底 config('sn-support.sitemap.*')，
-         * 可覆盖键见 support 包 config/sn-support.php 的 sitemap 节（如 cache_ttl）。
+         * site options 或本节的键覆盖 support 兜底 config('sn.support.sitemap.*')，
+         * 可覆盖键见 support 包 config/sn/support.php 的 sitemap 节（如 cache_ttl）。
          */
         'sitemap' => [
             /**

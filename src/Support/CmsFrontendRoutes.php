@@ -24,6 +24,7 @@ use Wsmallnews\Cms\Livewire\Settings\TwoFactor;
 use Wsmallnews\Support\Facades\Feed;
 use Wsmallnews\Support\Facades\Sitemap;
 use Wsmallnews\Support\Facades\SiteRoutes;
+use Wsmallnews\Support\Features\Site\Frontend;
 use Wsmallnews\Support\Features\Site\Site;
 use Wsmallnews\User\Http\Controllers\Auth\VerifyEmailController;
 
@@ -45,12 +46,12 @@ class CmsFrontendRoutes
     /** Authenticated routes, registered inside `cms-auth:{guard}`. */
     public const SLOT_AUTH = 'auth';
 
-    public static function register(Site $site): void
+    public static function register(Site $site, Frontend $frontend): void
     {
         $pluginId = app(CmsPlugin::class)->getId();
-        $guard = $site->authGuard;
+        $guard = $frontend->authGuard;
 
-        $middlewares = $site->middleware;
+        $middlewares = $frontend->middleware;
 
         // Site + tenant resolution in one pass (tenant follows the site mode)
         $middlewares[] = 'sn-resolve-site-context';
@@ -58,7 +59,7 @@ class CmsFrontendRoutes
         // 认证主体可用性校验（guard 由插件在本面板的注册决定，站点不可单独配置；中间件自己读取）
         $middlewares[] = 'sn-ensure-user-active';
 
-        if ($site->authUserType === 'member') {
+        if ($frontend->authUserType === 'member') {
             // 会员状态校验；身份解析由 SiteContext 按站点的 authUserType 完成
             $middlewares[] = 'sn-ensure-member-active';
         }
@@ -70,22 +71,22 @@ class CmsFrontendRoutes
         $middlewares[] = 'sn-resolve-seo:' . $pluginId;
 
         $group = Route::middleware($middlewares)
-            ->prefix($site->prefix)
-            ->name($site->routeNamePrefix);
+            ->prefix($frontend->prefix)
+            ->name($frontend->routeNamePrefix);
 
-        if (filled($site->domain)) {
-            $group->domain($site->domain);
+        if (filled($frontend->domain)) {
+            $group->domain($frontend->domain);
         }
 
         $group->group(function () use ($site, $pluginId, $guard): void {
             // RSS 订阅模块端点（仅输出本模块流；全局 /feed 已退役）。
             // 必须注册在 pages/{slug} 等动态段路由之前，否则会被吃掉。
-            if ((bool) $site->getOption('feed.enabled', true)) {
+            if ((bool) $site->getFrontendOption($pluginId, 'feed.enabled', true)) {
                 Feed::routes($pluginId, $site);
             }
 
             // 站点级 sitemap 端点：归属当前模块，缓存键与 scope 都按当前 site 隔离。
-            if ((bool) $site->getOption('sitemap.enabled', true)) {
+            if ((bool) $site->getFrontendOption($pluginId, 'sitemap.enabled', true)) {
                 Sitemap::routes($pluginId, $site);
             }
 
@@ -119,7 +120,7 @@ class CmsFrontendRoutes
                 Route::get(self::uri($site, 'settings.profile'), SettingsProfile::class)->name('settings.profile');
                 Route::get(self::uri($site, 'settings.password'), SettingsPassword::class)->name('settings.password');
 
-                if ((bool) $site->getOption('two_factor.enabled', false)) {
+                if ((bool) $site->getFrontendOption($pluginId, 'two_factor.enabled', false)) {
                     // 双因素身份验证
                     Route::middleware(['cms-email.verified', 'cms-password.confirm'])->group(function () use ($site): void {
                         Route::get(self::uri($site, 'settings.two-factor'), TwoFactor::class)->name('settings.two-factor');
@@ -155,18 +156,20 @@ class CmsFrontendRoutes
     /** Whether this site exposes the search results page (and its robots rule). */
     public static function searchEnabled(Site $site): bool
     {
-        return (bool) $site->getOption('search.enabled', false)
-            && $site->getOption('search.display', 'dropdown') === 'page';
+        $pluginId = app(CmsPlugin::class)->getId();
+
+        return (bool) $site->getFrontendOption($pluginId, 'search.enabled', false)
+            && $site->getFrontendOption($pluginId, 'search.display', 'dropdown') === 'page';
     }
 
     /** Search page disallow path for robots.txt; null when the site has no search page. */
-    public static function searchDisallow(Site $site): ?string
+    public static function searchDisallow(Site $site, Frontend $frontend): ?string
     {
         if (! self::searchEnabled($site)) {
             return null;
         }
 
-        $path = trim($site->prefix . '/' . (string) $site->getOption('route_uris.search', 'search'), '/');
+        $path = trim($frontend->prefix . '/' . (string) $site->getFrontendOption($frontend->pluginId, 'route_uris.search', 'search'), '/');
 
         return (string) preg_replace('/\{[^}]+\}/', '*', $path);
     }
@@ -174,7 +177,10 @@ class CmsFrontendRoutes
     /** Effective URI for a site, e.g. uri($site, 'settings.profile'). */
     public static function uri(Site $site, string $key): string
     {
-        return (string) $site->getOption(
+        $pluginId = app(CmsPlugin::class)->getId();
+
+        return (string) $site->getFrontendOption(
+            $pluginId,
             "route_uris.{$key}",
             $key === 'index' ? '/' : str_replace('.', '/', $key)
         );

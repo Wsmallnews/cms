@@ -14,7 +14,6 @@ use Spatie\MediaLibrary\InteractsWithMedia;
 use Wsmallnews\Cms\Enums\NavigationStatus as NavigationStatusEnum;
 use Wsmallnews\Cms\Enums\NavigationType as NavigationTypeEnum;
 use Wsmallnews\Support\Contracts\HasSnSubject;
-use Wsmallnews\Support\Exceptions\InvalidSiteException;
 use Wsmallnews\Support\Features\Site\SiteContext;
 use Wsmallnews\Support\Models\Concerns\HasActivityLog;
 use Wsmallnews\Support\Models\SupportModel;
@@ -48,7 +47,7 @@ class Navigation extends SupportModel implements HasMedia, HasSnSubject
 
     public function getScopeAttributes(): array
     {
-        return ['scope_type', 'scope_id', 'type_id', 'team_id'];
+        return ['site', 'partition', 'type_id', 'team_id'];
     }
 
     protected static function booted(): void
@@ -66,7 +65,7 @@ class Navigation extends SupportModel implements HasMedia, HasSnSubject
             // 互斥范围限定在同一导航类型（type_id）内——同 scope 的多棵导航树各自持有首页标记
             static::query()
                 ->where('options->is_home', true)
-                ->forScopeable(['scope_type' => $navigation->scope_type, 'scope_id' => $navigation->scope_id])
+                ->forSite($navigation->site, $navigation->partition)
                 ->where('type_id', $navigation->type_id)
                 ->when($navigation->exists, fn (Builder $query) => $query->whereKeyNot($navigation->getKey()))
                 ->get()
@@ -101,13 +100,12 @@ class Navigation extends SupportModel implements HasMedia, HasSnSubject
     {
         return Attribute::make(
             get: function (mixed $value, array $attributes) {
-                $options = $this->options;
+                $options = $this->options ?? [];
                 $url = null;
 
-                if ($this->type == NavigationTypeEnum::Route && isset($options['route'])) {
-                    // 存完整路由名，渲染期经 sn_route 全局解析：URL prefix 在路由 URI 里，
-                    // 换 prefix / domain 后链接跟随现行路由表，节点不烘焙任何派生数据；
-                    // query 参数并入（route() 把非路由参数追加为 query string），不参与激活判断
+                if ($this->type == NavigationTypeEnum::Route && filled($options['route'] ?? null)) {
+                    // 存完整路由名，渲染期直接按该名称解析；名称不存在时宁可不输出地址，
+                    // 不回退到其他模块或全局同名路由（否则导航可能指向错误模块的页面）。
                     $params = [];       // 路由参数与 query 合并为一个数组，route 方法会自动区分路由参数，其他的参数 跟在地址栏后面
                     $hasRoutes = $options['_url_params']['has_routes'] ?? false;
                     $hasQueries = $options['_url_params']['has_queries'] ?? false;
@@ -115,22 +113,22 @@ class Navigation extends SupportModel implements HasMedia, HasSnSubject
                     $params = $hasRoutes ? array_merge($params, $options['_url_params']['routes'] ?? []) : [];
                     $params = $hasQueries ? array_merge($params, $options['_url_params']['queries'] ?? []) : $params;
 
-                    $url = sn_route($options['route'], $params);
+                    $url = $this->routeUrl((string) $options['route'], $params);
                 }
 
                 if ($this->type == NavigationTypeEnum::Page) {
-                    // 链接按渲染所在站点解析：导航树被多个模块的站点共用，模块专属的路由助手会拒绝其他模块的站点
-                    $site = app(SiteContext::class)->site()
-                        ?? throw InvalidSiteException::noCurrentSite('route');
+                    // 链接按渲染所在站点解析：导航树被多个模块的站点共用，模块专属的路由助手会拒绝其他模块的站点。
+                    // 模块取当前请求的 frontend，panel 中取当前 panel 模块的 frontend；
+                    // 没有精确模块（或该模块未声明 frontend）时，不生成地址，避免跨模块兜底。
+                    $context = app(SiteContext::class);
+                    $context->requireSite('route');
 
-                    // 页面节点：首页标记指向站点首页；否则指向 Page 规范地址；
-                    // 未绑定 page_id（配置未完成）输出空链接
                     if ($options['is_home'] ?? false) {
-                        $url = $site->route('index');
+                        $url = $context->route('index');
                     } elseif ($this->page?->slug) {
-                        $url = $site->route('pages.show', $this->page->slug);
+                        $url = $context->route('pages.show', [$this->page->slug]);
                     } else {
-                        $url = '#';
+                        $url = null;
                     }
                 }
 
@@ -144,6 +142,12 @@ class Navigation extends SupportModel implements HasMedia, HasSnSubject
                 ];
             }
         );
+    }
+
+    /** Build a URL only when the exact route name is registered; otherwise no address. */
+    private function routeUrl(string $name, mixed $parameters = []): ?string
+    {
+        return app('router')->has($name) ? sn_route($name, $parameters) : null;
     }
 
     /**

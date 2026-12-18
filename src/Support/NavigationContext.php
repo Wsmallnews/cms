@@ -33,17 +33,17 @@ class NavigationContext
     /**
      * 解析当前请求匹配的导航节点（未命中返回 null）
      */
-    public function current(string $scopeType, int | string $scopeId = 0): ?Navigation
+    public function current(string $site, string $partition = 'main'): ?Navigation
     {
-        return $this->resolve($scopeType, $scopeId)['node'];
+        return $this->resolve($site, $partition)['node'];
     }
 
     /**
      * 当前请求的分区 banner 图 URL：匹配节点自身无图时向上继承最近的祖先
      */
-    public function bannerUrl(string $scopeType, int | string $scopeId = 0): ?string
+    public function bannerUrl(string $site, string $partition = 'main'): ?string
     {
-        $resolved = $this->resolve($scopeType, $scopeId);
+        $resolved = $this->resolve($site, $partition);
 
         $node = $resolved['node'];
         if (! $node) {
@@ -60,9 +60,9 @@ class NavigationContext
      * 当前请求是否应展示兄弟导航（骨架分栏判据）：匹配节点为二级或更深。
      * Brothers 组件 mount 与骨架共用本判断（逻辑单点，深度语义一致）
      */
-    public function hasBrothers(string $scopeType, int | string $scopeId = 0): bool
+    public function hasBrothers(string $site, string $partition = 'main'): bool
     {
-        $node = $this->resolve($scopeType, $scopeId)['node'];
+        $node = $this->resolve($site, $partition)['node'];
 
         return filled($node) && (int) $node->depth >= 1;
     }
@@ -80,12 +80,12 @@ class NavigationContext
      *
      * @return array{node: ?Navigation, ancestors: Collection<int, Navigation>}
      */
-    protected function resolve(string $scopeType, int | string $scopeId = 0): array
+    protected function resolve(string $site, string $partition = 'main'): array
     {
-        $key = $this->cacheKey($scopeType, $scopeId);
+        $key = $this->cacheKey($site, $partition);
 
         if (! array_key_exists($key, $this->cache)) {
-            $node = $this->matchNode($scopeType, $scopeId);
+            $node = $this->matchNode($site, $partition);
 
             $this->cache[$key] = [
                 'node' => $node,
@@ -101,16 +101,16 @@ class NavigationContext
     /**
      * 缓存分区：站点 + 租户 + scope。
      *
-     * 非聚合站点的 scope 在注册期已保证全局唯一，站点 id 主要区分聚合站点与其
-     * source（两者继承同一个 scopeable）；租户决定同一 scope 下的导航树，必须进 key。
+     * 非聚合站点的数据空间在注册期已保证全局唯一，站点 id 主要区分聚合站点与其
+     * source（两者共享同一个 site/partition 数据空间）；租户决定同一数据空间下的导航树，必须进 key。
      */
-    protected function cacheKey(string $scopeType, int | string $scopeId): string
+    protected function cacheKey(string $site, int | string $partition): string
     {
         return implode('|', [
             app(SiteContext::class)->site()?->id() ?? '-',
             current_tenant()?->getKey() ?? '-',
-            $scopeType,
-            (string) $scopeId,
+            $site,
+            (string) $partition,
         ]);
     }
 
@@ -120,9 +120,9 @@ class NavigationContext
      * 仅遍历主导航类型（scope 内第一个类型，与页头 Navigation 组件的默认解析一致），
      * 避免其他导航类型（页脚/测试树等）的节点参与匹配或触发其 URL 求值
      */
-    protected function matchNode(string $scopeType, int | string $scopeId): ?Navigation
+    protected function matchNode(string $site, int | string $partition): ?Navigation
     {
-        $type = Utils::getNavigationTypeModel()::query()->forScopeable(['scope_type' => $scopeType, 'scope_id' => $scopeId])
+        $type = Utils::getNavigationTypeModel()::query()->forSite($site, $partition)
             ->orderBy('id')
             ->first();
 
@@ -135,8 +135,8 @@ class NavigationContext
         // 必须用 kalnoy 的 scoped()（而非 snScope）：withDepth 的深度子查询依赖 scoped 查询上下文，
         // 普通 where 过滤下深度恒为 -1，兄弟分组推导会失效
         $scoped = [
-            'scope_type' => $scopeType,
-            'scope_id' => $scopeId,
+            'site' => $site,
+            'partition' => $partition,
             'type_id' => $type->id,
         ];
         $scoped['team_id'] = current_tenant()?->getKey();

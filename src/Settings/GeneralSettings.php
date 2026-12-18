@@ -74,10 +74,8 @@ class GeneralSettings extends Settings
 
     public static function cacheKey(): string
     {
-        $scopeable = app(SiteContext::class)->scopeableOrDefault();
-
         return static::class
             . '_tenant_' . (current_tenant()?->getKey() ?? 'platform')
-            . '_site_' . $scopeable['scope_type'] . ':' . $scopeable['scope_id'];
+            . '_site_' . app(SiteContext::class)->requireSite()->key;
     }
 }

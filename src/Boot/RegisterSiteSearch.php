@@ -22,13 +22,13 @@ final class RegisterSiteSearch extends SiteService
         $module = app(CmsPlugin::class)->getId();
 
         // 本站关闭搜索：不注册任何来源与选项（模块优先结构下，未注册即无该搜索）
-        if (! $site->getOption('search.enabled', true)) {
+        if (! $site->getFrontendOption($module, 'search.enabled', true)) {
             return;
         }
 
         // 站点 search 整节透传（enabled 是启用门控，不进配置）；page 未声明时用本包结果页兜底
-        $config = collect($site->getOption('search', []))->except('enabled')->all();
-        $config['page'] ??= fn (?string $query) => $site->route('search', ['q' => $query]);
+        $config = collect($site->getFrontendOption($module, 'search', []))->except('enabled')->all();
+        $config['page'] ??= fn (?string $query) => $site->route($module, 'search', ['q' => $query]);
 
         Search::config($module, $config, $site)
             ->registers($module, [
@@ -38,7 +38,7 @@ final class RegisterSiteSearch extends SiteService
                     'group' => __('sn-cms::cms.post_resource.model_label'),
                     // with('categories')：条目视图展示分类标签，预加载避免 N+1
                     'query' => fn ($query) => $query->published()->with('categories'),
-                    'url' => fn ($record) => $site->route('posts.show', $record),
+                    'url' => fn ($record) => $site->route($module, 'posts.show', $record),
                     // 自定义条目视图（结构参考 cms/posts 页面的文章条目；数据：$result 含 ->record、$query、$highlight）
                     'view' => 'sn-cms::components.search.post-item',
                 ]),

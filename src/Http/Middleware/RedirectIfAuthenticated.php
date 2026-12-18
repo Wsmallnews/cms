@@ -4,7 +4,7 @@ namespace Wsmallnews\Cms\Http\Middleware;
 
 use Illuminate\Auth\Middleware\RedirectIfAuthenticated as BaseRedirectIfAuthenticated;
 use Illuminate\Http\Request;
-use Wsmallnews\Cms\Support\SiteUtils;
+use Wsmallnews\Cms\Support\FrontendUtils;
 
 class RedirectIfAuthenticated extends BaseRedirectIfAuthenticated
 {
@@ -13,6 +13,6 @@ class RedirectIfAuthenticated extends BaseRedirectIfAuthenticated
      */
     protected function redirectTo(Request $request): ?string
     {
-        return SiteUtils::route('profile');
+        return FrontendUtils::route('profile');
     }
 }

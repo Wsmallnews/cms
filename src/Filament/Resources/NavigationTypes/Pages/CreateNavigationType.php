@@ -4,11 +4,11 @@ namespace Wsmallnews\Cms\Filament\Resources\NavigationTypes\Pages;
 
 use Filament\Resources\Pages\CreateRecord;
 use Wsmallnews\Cms\Filament\Resources\NavigationTypes\NavigationTypeResource;
-use Wsmallnews\Support\Filament\Resources\Concerns\Pages\ForwardsResourceScope;
+use Wsmallnews\Support\Filament\Resources\Concerns\Pages\ForwardsResourceDataSpace;
 
 class CreateNavigationType extends CreateRecord
 {
-    use ForwardsResourceScope;
+    use ForwardsResourceDataSpace;
 
     protected static string $resource = NavigationTypeResource::class;
 
@@ -20,8 +20,8 @@ class CreateNavigationType extends CreateRecord
      */
     protected function mutateFormDataBeforeCreate(array $data): array
     {
-        // 合并 scopeinfo 参数
-        $data = array_merge($data, static::getScopeable());
+        // 合并数据空间参数
+        $data = array_merge($data, static::getDataSpace());
 
         return parent::mutateFormDataBeforeCreate($data);
     }

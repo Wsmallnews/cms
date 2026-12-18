@@ -14,6 +14,7 @@ use Illuminate\Filesystem\Filesystem;
 use Livewire\Livewire;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
+use Wsmallnews\Support\Concerns\RegistersSnConfig;
 use Wsmallnews\Cms\Commands\CmsInstallCommand;
 use Wsmallnews\Cms\Http\Middleware\Authenticate;
 use Wsmallnews\Cms\Http\Middleware\EnsureEmailIsVerified;
@@ -28,6 +29,8 @@ use Wsmallnews\Support\Features\Site\SiteRegistry;
 
 class CmsServiceProvider extends PackageServiceProvider
 {
+    use RegistersSnConfig;
+
     public static string $name = 'sn-cms';
 
     public static string $viewNamespace = 'sn-cms';
@@ -36,7 +39,6 @@ class CmsServiceProvider extends PackageServiceProvider
     {
         $package->name(static::$name)
             ->hasCommands($this->getCommands())
-            ->hasConfigFile()
             ->hasMigrations($this->getMigrations())
             ->hasTranslations()
             ->hasViews(static::$viewNamespace);
@@ -44,6 +46,7 @@ class CmsServiceProvider extends PackageServiceProvider
 
     public function packageRegistered(): void
     {
+        $this->registerSnConfig();
         // 导航上下文按请求一份：Octane / Swoole 在请求结束时释放 scoped 实例，
         // 静态缓存会在常驻进程里跨请求保留，导致串站点、串租户
         $this->app->scoped(NavigationContext::class);
@@ -114,7 +117,7 @@ class CmsServiceProvider extends PackageServiceProvider
 
             $pipeline = $this->app->make(CmsSiteServices::class)->pipeline();
 
-            $pipeline->registerAll(app(SiteRegistry::class)->forPlugin(app(CmsPlugin::class)->getId()));
+            $pipeline->registerAll(app(SiteRegistry::class)->all());
             $pipeline->finish();
         });
     }

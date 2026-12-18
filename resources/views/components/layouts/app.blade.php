@@ -1,12 +1,13 @@
 @php
-    use Wsmallnews\Cms\Support\SiteUtils;
+    use Wsmallnews\Cms\CmsPlugin;
+    use Wsmallnews\Cms\Support\FrontendUtils;
 @endphp
 
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="ltr"
     @class([
         'sn',
-        'dark' => SiteUtils::hasDarkModeForced(),
+        'dark' => FrontendUtils::hasDarkModeForced(),
     ])
 >
     <head>
@@ -19,14 +20,14 @@
         @snSeo
 
         {{-- RSS autodiscovery（浏览器/阅读器自动发现订阅地址，指令由 support 提供，参数 = 模块 ID） --}}
-        @if (SiteUtils::getConfig('feed.enabled', true))
-            @snFeeds
+        @if (FrontendUtils::getConfig('feed.enabled', true))
+            @snFeeds(app(CmsPlugin::class)->getId())
         @endif
 
         <style>
             :root {
                 /** 默认主题设置变量，可以通过读取该变量获取默认主题色 **/
-                --default-theme-mode: {{ SiteUtils::getDefaultDarkMode() }};
+                --default-theme-mode: {{ FrontendUtils::getDefaultDarkMode() }};
             }
         </style>
 
@@ -37,12 +38,12 @@
 
         @filamentStyles
 
-        @if (! SiteUtils::hasDarkMode())
+        @if (! FrontendUtils::hasDarkMode())
             <!-- 如果没开启暗黑模式，则主题一直是亮色 -->
             <script>
                 localStorage.setItem(window.__snThemeKey, 'light')
             </script>
-        @elseif (SiteUtils::hasDarkModeForced())
+        @elseif (FrontendUtils::hasDarkModeForced())
             <!-- 如果强制暗黑模式，则主题一直是暗色 -->
             <script>
                 localStorage.setItem(window.__snThemeKey, 'dark')
@@ -52,7 +53,7 @@
             <!-- 如果开启了主题，并且未强制暗黑，则加载 storage 中的主题配置 或者 默认主题配置 -->
             <script>
                 const loadDarkMode = () => {
-                    window.theme = localStorage.getItem(window.__snThemeKey) ?? @js(SiteUtils::getDefaultDarkMode())
+                    window.theme = localStorage.getItem(window.__snThemeKey) ?? @js(FrontendUtils::getDefaultDarkMode())
 
                     if (
                         window.theme === 'dark' ||
@@ -74,7 +75,7 @@
 
         @vite('resources/css/app.css')
 
-        {{-- sn-* 设计令牌运行时覆盖（config sn-support.theme），须在 CSS 之后渲染 --}}
+        {{-- sn-* 设计令牌运行时覆盖（config sn.support.theme），须在 CSS 之后渲染 --}}
         @snTheme
     </head>
 

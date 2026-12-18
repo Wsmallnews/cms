@@ -6,11 +6,11 @@ use Filament\Facades\Filament;
 use Filament\Resources\Pages\CreateRecord;
 use Wsmallnews\Cms\Enums\PostStatus;
 use Wsmallnews\Cms\Filament\Resources\Posts\PostResource;
-use Wsmallnews\Support\Filament\Resources\Concerns\Pages\ForwardsResourceScope;
+use Wsmallnews\Support\Filament\Resources\Concerns\Pages\ForwardsResourceDataSpace;
 
 class CreatePost extends CreateRecord
 {
-    use ForwardsResourceScope;
+    use ForwardsResourceDataSpace;
 
     protected static string $resource = PostResource::class;
 
@@ -22,8 +22,8 @@ class CreatePost extends CreateRecord
      */
     protected function mutateFormDataBeforeCreate(array $data): array
     {
-        // 合并 scopeinfo 参数
-        $data = array_merge($data, static::getScopeable());
+        // 合并数据空间参数
+        $data = array_merge($data, static::getDataSpace());
 
         // 合并 publisher 参数
         $admin = Filament::auth()->user();
