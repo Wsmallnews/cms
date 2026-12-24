@@ -33,8 +33,6 @@ class ViewPost extends ViewRecord
 
         if (FrontendUtils::getCommentConfig('post', 'enabled', false)) {
             $widgets[] = CommentWidget::make([
-                'properties' => method_exists(static::getResource(), 'getProperties') ? static::getResource()::getProperties() : [],
-                'widgetType' => 'commentable',
                 'canAddComment' => FrontendUtils::getCommentConfig('post', 'can_add_comment', false),
                 'contentType' => FrontendUtils::getCommentConfig('post', 'content_type', ContentType::Textarea),
                 'commentStatus' => FrontendUtils::getCommentConfig('post', 'comment_status'),
@@ -42,7 +40,6 @@ class ViewPost extends ViewRecord
         }
 
         $widgets[] = ViewsWidget::make([
-            'properties' => method_exists(static::getResource(), 'getProperties') ? static::getResource()::getProperties() : [],
             'widgetType' => 'preferenceable',
         ]);
 

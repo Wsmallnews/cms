@@ -36,11 +36,4 @@ final class NavigationTypeResource extends BaseResource
 
         return $resolveTable instanceof Closure ? $resolveTable($table, self::class) : parent::table($table);
     }
-
-    public static function getProperties(): array
-    {
-        return [
-            'emptyLabel' => self::resolveCustomProperty('emptyLabel'),
-        ];
-    }
 }

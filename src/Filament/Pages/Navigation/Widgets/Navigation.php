@@ -10,11 +10,11 @@ use Wsmallnews\Cms\Filament\Pages\Navigation\Schemas\NavigationInfolist;
 use Wsmallnews\Cms\Models\NavigationType as NavigationTypeModel;
 use Wsmallnews\Cms\Support\Utils;
 use Wsmallnews\FilamentNestedset\Filament\Pages\Widgets\Nestedset;
-use Wsmallnews\Support\Filament\Widgets\Concerns\ResolvesWidgetModule;
+use Wsmallnews\Support\Filament\Widgets\Concerns\ResolvesWidgetConfiguration;
 
 class Navigation extends Nestedset
 {
-    use ResolvesWidgetModule;
+    use ResolvesWidgetConfiguration;
 
     // Reactive: synced from the parent page, so it cannot be #[Locked] (the
     // reactive update path triggers the update hook). Tenant isolation comes
@@ -58,7 +58,11 @@ class Navigation extends Nestedset
 
     public function schema(array $arguments): array
     {
-        $arguments = array_merge($arguments, $this->nestedScoped());
+        $arguments = array_merge($arguments, $this->nestedScoped(), [
+            ...$this->getDataSpace(),
+            'moduleId' => $this->getModuleId(),
+            'pagesPartition' => $this->getRelatedPartition('pages'),
+        ]);
 
         return NavigationForm::forms($arguments);
     }

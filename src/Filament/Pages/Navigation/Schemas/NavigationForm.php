@@ -8,17 +8,29 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Guava\IconPicker\Forms\Components\IconPicker;
 use Illuminate\Support\HtmlString;
-use Livewire\Component;
 use Wsmallnews\Cms\Enums\NavigationStatus;
 use Wsmallnews\Cms\Enums\NavigationType as NavigationTypeEnum;
 use Wsmallnews\Cms\Support\NavigationRouteOptions;
+use Wsmallnews\Support\Features\Site\SiteContext;
 use Wsmallnews\Support\Filament\Forms\FormComponents;
 use Wsmallnews\Support\Support\Utils as SupportUtils;
 
 class NavigationForm
 {
+    /**
+     * @param  array{site?: ?string, partition?: ?string, pagesPartition?: ?string, moduleId?: ?string}  $arguments
+     */
     public static function forms(array $arguments = []): array
     {
+        $siteKey = filled($arguments['site'] ?? null)
+            ? (string) $arguments['site']
+            : app(SiteContext::class)->requireSite()->key;
+        $partition = filled($arguments['partition'] ?? null) ? (string) $arguments['partition'] : 'main';
+        $pagesPartition = filled($arguments['pagesPartition'] ?? null)
+            ? (string) $arguments['pagesPartition']
+            : $partition;
+        $moduleId = $arguments['moduleId'] ?? null;
+
         return [
             // 首页标记：勾选后导航类型自动切换并锁定为页面类型，且必须绑定页面（首页内容经 Page 承载）；
             // 同 scope 内互斥（模型 saving 钩子保证），原首页节点自动退回普通页面节点（仅地址变化）
@@ -107,20 +119,20 @@ class NavigationForm
             Forms\Components\Select::make('page_id')
                 ->label(__('sn-cms::cms.navigation_form.page'))
                 ->placeholder(__('sn-cms::cms.navigation_form.page_placeholder'))
-                ->options(function (Component $livewire): array {
+                ->options(function () use ($pagesPartition): array {
                     return SupportUtils::getPageModel()::query()
-                        ->siteContext($livewire::getRelatedPartition('pages'))
+                        ->siteContext($pagesPartition)
                         ->orderBy('order_column')
                         ->get(['id', 'title', 'slug'])
                         ->mapWithKeys(fn ($page) => [$page->id => "{$page->title}（{$page->slug}）"])
                         ->all();
                 })
                 // A page may be hidden or soft-deleted after being bound: keep its label readable.
-                ->getOptionLabelUsing(function (Component $livewire, $value): ?string {
+                ->getOptionLabelUsing(function ($value) use ($pagesPartition): ?string {
                     $page = SupportUtils::getPageModel()::query()
                         ->withTrashed()
                         ->whereKey($value)
-                        ->siteContext($livewire::getRelatedPartition('pages'))
+                        ->siteContext($pagesPartition)
                         ->first();
 
                     return $page ? "{$page->title}（{$page->slug}）" : null;
@@ -132,9 +144,9 @@ class NavigationForm
                 ->visible(fn (Get $get): bool => $get('type') == NavigationTypeEnum::Page),
             FormComponents::mediaImageUpload('navigation_banner', 'navigation_banner')
                 ->label(__('sn-cms::cms.navigation_form.banner'))
-                ->customProperties(function (Component $livewire) {
+                ->customProperties(function () use ($siteKey, $partition) {
                     return [
-                        ...['site' => $livewire->siteKey(), 'partition' => $livewire->partition()],
+                        ...['site' => $siteKey, 'partition' => $partition],
                         'team_id' => current_tenant()?->id,
                     ];
                 })
@@ -161,7 +173,7 @@ class NavigationForm
             Forms\Components\Select::make('options.route')
                 ->label(__('sn-cms::cms.navigation_form.route_name'))
                 ->placeholder(__('sn-cms::cms.navigation_form.route_name_placeholder'))
-                ->options(fn (Component $livewire): array => NavigationRouteOptions::options((string) $livewire->getModuleId()))
+                ->options(fn (): array => NavigationRouteOptions::options((string) $moduleId))
                 ->searchable()
                 ->preload()
                 ->required()

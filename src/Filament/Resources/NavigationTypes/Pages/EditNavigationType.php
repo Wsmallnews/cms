@@ -30,6 +30,10 @@ class EditNavigationType extends EditRecord
         return [
             NavigationWidget::make([
                 'moduleId' => static::getModuleId(),
+                'partition' => static::getPartition(),
+                'relatedPartition' => [
+                    'pages' => static::getRelatedPartition('pages'),
+                ],
             ]),
         ];
     }

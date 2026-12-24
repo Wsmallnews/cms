@@ -14,6 +14,7 @@ use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Illuminate\Support\HtmlString;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Locked;
 use UnitEnum;
 use Wsmallnews\Cms\Enums\NavigationTypeStatus;
@@ -156,7 +157,7 @@ abstract class Base extends NestedsetPage
     protected function typeDefaults(): array
     {
         return [
-            'name' => $this->typeNameFromScope(),
+            'name' => Str::title($this->getPartition()),
             'level' => static::getLevel(),
             'status' => NavigationTypeStatus::Normal,
         ];
@@ -250,6 +251,11 @@ abstract class Base extends NestedsetPage
 
     protected function schema(array $arguments): array
     {
+        $arguments = array_merge($arguments, [
+            'moduleId' => static::getModuleId(),
+            'pagesPartition' => static::getRelatedPartition('pages'),
+        ]);
+
         return NavigationForm::forms($arguments);
     }
 

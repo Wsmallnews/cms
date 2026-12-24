@@ -173,7 +173,7 @@ CMS 包提供丰富的前端 Livewire 组件：
 | `Livewire\Components\Post\Posts` | `sn-cms-posts` | 文章列表（分页） |
 | `Livewire\Components\Post\IndexPosts` | `sn-cms-index-posts` | 首页文章列表 |
 
-所有组件继承 `Wsmallnews\Cms\Livewire\Components\Base`（→ `Wsmallnews\Support\Livewire\Base`），使用 `ScopedBySite` trait。
+所有组件继承 `Wsmallnews\Cms\Livewire\Components\Base`（→ `Wsmallnews\Support\Livewire\Base`），使用 `ScopedBySite` trait。读取导航树的组件（页头、页脚、Brothers、首页）必须 use `Navigationable`，由它解析当前 site + partition 下的导航类型（未指定时取 id 最小的一条）并带 `type_id` 查询；禁止直接查 `Navigation` 模型绕过 type_id。
 
 ### NavigationContext（导航分区上下文）
 
