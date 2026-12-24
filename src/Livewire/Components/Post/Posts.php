@@ -23,18 +23,10 @@ class Posts extends Base
     use HasCustomRoutes;
     use WithoutUrlPagination;
 
-    /** Categories default to this component's partition; declare relatedPartition to move them. */
-    protected function typePartition(): string
-    {
-        return $this->partitionOf('categories');
-    }
-
     public int | array | null $categoryIds = [];
 
     #[Url(except: 0)]
     public int $categoryId = 0;
-
-    public Collection $posts;
 
     #[Url(except: '')]
     public string $flag = '';
@@ -44,9 +36,10 @@ class Posts extends Base
 
     public string $categoryStyle = 'select';
 
-    public function mount()
+    /** Categories default to this component's partition; declare relatedPartition to move them. */
+    protected function typePartition(): string
     {
-        $this->posts = $this->posts ?? collect([]);
+        return $this->partitionOf('categories');
     }
 
     /**
@@ -57,11 +50,6 @@ class Posts extends Base
     {
         // 切换选中状态：再次点击同一分类则取消选中
         $this->categoryId = ($this->categoryId == $recordId) ? 0 : $recordId;
-    }
-
-    protected function getCurrents()
-    {
-        return $this->posts;
     }
 
     public function render()
@@ -99,11 +87,12 @@ class Posts extends Base
             ->orderBy('order_column', 'desc')
             ->orderBy('id', 'desc');
 
-        $this->posts = $this->withPagination($query, $this->getFingerprint());
+        $pagination = $this->snPaginate($query);
 
         return view($this->getThemeView('components.post.posts'), [
             'categories' => $categories,
-            'paginatorLink' => $this->links,
+            'posts' => $pagination->items,
+            'pagination' => $pagination,
         ]);
     }
 
@@ -125,17 +114,5 @@ class Posts extends Base
         $allCategories = $allCategories->filter()->unique()->values();
 
         return $allCategories;
-    }
-
-    protected function getFingerprint(): string
-    {
-        return md5(serialize([
-            'search' => $this->search,
-            'flag' => $this->flag,
-            'categoryIds' => json_encode($this->categoryIds),
-            'categoryId' => $this->categoryId,
-            'relatedPartition' => $this->relatedPartition,
-            ...['site' => $this->siteKey(), 'partition' => $this->partition()],
-        ]));
     }
 }

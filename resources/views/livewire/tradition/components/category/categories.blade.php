@@ -1,4 +1,6 @@
 @php
+    use Filament\Support\Icons\Heroicon;
+
     $nestedset = $this->getNestedset();
     $style = 'simple';
 @endphp
@@ -25,10 +27,16 @@
             :current-level="1" 
         />
     @empty
-        <li 
-            class="w-full px-3 py-2 text-center"
-        >
-            {{ $this->getEmptyLabel() ?: __('sn-filament-nestedset::nestedset.nestedset.empty_label')}}
+        {{-- Empty state sits inside the category card: no card skin, compact layout. --}}
+        <li class="w-full">
+            <x-sn-support::empty
+                :icon="Heroicon::OutlinedSquares2x2"
+                icon-color="gray"
+                icon-size="sm"
+                :compact="true"
+                :heading="$this->getEmptyLabel() ?: __('sn-filament-nestedset::nestedset.nestedset.empty_label')"
+                :contained="false"
+            />
         </li>
     @endforelse
 </ul>

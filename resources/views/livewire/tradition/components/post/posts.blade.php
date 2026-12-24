@@ -25,7 +25,7 @@
                         :active-category-id="$categoryId"
                         :view="$view"
                         :record-view="$recordView"
-                        :key="'sn-category::components.categories-' . $this->getFingerprint()" />
+                        :key="'sn-category::components.categories-' . $this->partitionOf('categories')" />
                 </div>
             </div>
         @endif
@@ -90,12 +90,13 @@
                     </x-filament::input.wrapper>
                 </div>
 
-                {{-- 文章列表：无独立卡片，行间分割线 --}}
-                <x-sn-support::paginators.container :page-type="$pageType" :page-info="$pageInfo" :paginator-link="$paginatorLink" :page-name="$pageName">
+                {{-- 文章列表：无独立卡片，行间分割线；分页控件由 x-sn-support::pagination 渲染 --}}
+                <x-sn-support::pagination :pagination="$pagination">
                     <div class="w-full flex flex-col divide-y divide-gray-100 dark:divide-gray-800/70">
-                        @forelse ($posts as $post)
+                        @foreach ($posts as $post)
                             {{-- 行高写死；图片区 4:3 横版满行高，cover 居中裁剪；sm 起行高加大，容纳 flag 徽章行 --}}
                             <a
+                                wire:key="sn-post-{{ $post->id }}"
                                 {{ generate_href_html($this->routeUrl('detail', $post)) }}
                                 class="sn-link sn-padded group flex flex-row gap-4 h-36 @2xl:h-40 overflow-hidden"
                             >
@@ -158,11 +159,20 @@
                                     </div>
                                 </div>
                             </a>
-                        @empty
-                            <div class="py-16 text-center sn-descript-text">{{ __('sn-cms::cms.frontend.no_posts') }}</div>
-                        @endforelse
+                        @endforeach
                     </div>
-                </x-sn-support::paginators.container>
+
+                    {{-- Empty state goes in the pagination `empty` slot: the list is already inside the card, so the empty component brings no card skin. --}}
+                    <x-slot:empty>
+                        <x-sn-support::empty
+                            :icon="Heroicon::OutlinedNewspaper"
+                            icon-color="gray"
+                            icon-size="md"
+                            :description="__('sn-cms::cms.frontend.no_posts')"
+                            :contained="false"
+                        />
+                    </x-slot:empty>
+                </x-sn-support::pagination>
             </div>
         </div>
     </div>

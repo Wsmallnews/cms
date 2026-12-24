@@ -121,7 +121,7 @@
 
         {{-- ===== 页面级容器（sn-page 全站唯一，页面视图禁止再写）：宽度对齐 + 页面节奏 + 兄弟导航注入 =====
             内容级响应式一律容器断点（sn-content 自带 @container，posts 等全页组件消费最近容器） --}}
-        <div class="w-full @container">
+        <div class="w-full @container grow">
             <div class="sn-page">
                 @if ($brothersEnabled && $brothersLayout === 'top' && $hasBrothers)
                     {{-- top 形态：内容上方（含手机手风琴），组件自身处理断点显隐 --}}
