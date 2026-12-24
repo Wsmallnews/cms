@@ -5,7 +5,6 @@ namespace Wsmallnews\Cms;
 use BadMethodCallException;
 use Filament\Contracts\Plugin;
 use Filament\Panel;
-use InvalidArgumentException;
 use Wsmallnews\Cms\Support\Utils;
 use Wsmallnews\Support\Filament\Concerns\RegistersSites;
 
