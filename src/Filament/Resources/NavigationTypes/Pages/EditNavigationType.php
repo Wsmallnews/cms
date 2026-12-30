@@ -27,10 +27,13 @@ class EditNavigationType extends EditRecord
 
     protected function getFooterWidgets(): array
     {
+        $dataSpace = static::getDataSpace();
+
         return [
             NavigationWidget::make([
+                'site' => $dataSpace['site'],
                 'moduleId' => static::getModuleId(),
-                'partition' => static::getPartition(),
+                'partition' => $dataSpace['partition'],
                 'relatedPartition' => [
                     'pages' => static::getRelatedPartition('pages'),
                 ],

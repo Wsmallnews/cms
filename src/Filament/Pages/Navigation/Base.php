@@ -3,7 +3,7 @@
 namespace Wsmallnews\Cms\Filament\Pages\Navigation;
 
 use BackedEnum;
-use Filament\Actions;
+use Filament\Actions\Action;
 use Filament\Forms\Components\Field;
 use Filament\Notifications\Notification;
 use Filament\Schemas;
@@ -24,14 +24,29 @@ use Wsmallnews\Cms\Filament\Resources\NavigationTypes\Schemas\NavigationTypeForm
 use Wsmallnews\Cms\Models\NavigationType as NavigationTypeModel;
 use Wsmallnews\Cms\Support\Utils;
 use Wsmallnews\FilamentNestedset\Filament\Pages\NestedsetPage;
+use Wsmallnews\Support\Filament\Actions\NestedsetActionAbilities;
+use Wsmallnews\Support\Filament\Concerns\AuthorizesPanelActions;
+use Wsmallnews\Support\Filament\Concerns\AuthorizesPanelPage;
 use Wsmallnews\Support\Filament\Concerns\HasPanelScopedType;
 use Wsmallnews\Support\Filament\Concerns\RequiresConfiguration;
 use Wsmallnews\Support\Filament\Pages\PageConfiguration;
 
 abstract class Base extends NestedsetPage
 {
+    use AuthorizesPanelActions;
+    use AuthorizesPanelPage;
     use HasPanelScopedType;
     use RequiresConfiguration;
+
+    public static function getPermissionGroup(): string
+    {
+        return 'navigation';
+    }
+
+    protected function getPanelActionAbility(Action $action): ?string
+    {
+        return NestedsetActionAbilities::resolve($action);
+    }
 
     protected static ?string $configurationClass = PageConfiguration::class;
 
@@ -175,9 +190,10 @@ abstract class Base extends NestedsetPage
                     ->livewireSubmitHandler('save')
                     ->footer([
                         Schemas\Components\Actions::make([
-                            Actions\Action::make('save')
+                            Action::make('save')
                                 ->submit('save')
-                                ->keyBindings(['mod+s']),
+                                ->keyBindings(['mod+s'])
+                                ->authorize(fn (): bool => $this->canPanelPermission('update')),
                         ]),
                     ]),
             ])
@@ -187,6 +203,8 @@ abstract class Base extends NestedsetPage
 
     public function save(): void
     {
+        $this->authorizePanelPermission('update');
+
         $data = $this->form->getState();
 
         if (! $this->navigationType) {

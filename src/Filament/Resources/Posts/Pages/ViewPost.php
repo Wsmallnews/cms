@@ -29,10 +29,14 @@ class ViewPost extends ViewRecord
 
     protected function getFooterWidgets(): array
     {
+        $dataSpace = static::getDataSpace();
         $widgets = [];
 
         if (FrontendUtils::getCommentConfig('post', 'enabled', false)) {
             $widgets[] = CommentWidget::make([
+                'site' => $dataSpace['site'],
+                'moduleId' => static::getModuleId(),
+                'partition' => $dataSpace['partition'],
                 'canAddComment' => FrontendUtils::getCommentConfig('post', 'can_add_comment', false),
                 'contentType' => FrontendUtils::getCommentConfig('post', 'content_type', ContentType::Textarea),
                 'commentStatus' => FrontendUtils::getCommentConfig('post', 'comment_status'),
@@ -40,10 +44,17 @@ class ViewPost extends ViewRecord
         }
 
         $widgets[] = ViewsWidget::make([
+            'site' => $dataSpace['site'],
+            'moduleId' => static::getModuleId(),
+            'partition' => $dataSpace['partition'],
             'widgetType' => 'preferenceable',
         ]);
 
-        $widgets[] = ScheduledTasksWidget::make();
+        $widgets[] = ScheduledTasksWidget::make([
+            'site' => $dataSpace['site'],
+            'moduleId' => static::getModuleId(),
+            'partition' => $dataSpace['partition'],
+        ]);
 
         return $widgets;
     }

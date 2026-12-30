@@ -14,7 +14,6 @@ use Illuminate\Filesystem\Filesystem;
 use Livewire\Livewire;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
-use Wsmallnews\Support\Concerns\RegistersSnConfig;
 use Wsmallnews\Cms\Commands\CmsInstallCommand;
 use Wsmallnews\Cms\Http\Middleware\Authenticate;
 use Wsmallnews\Cms\Http\Middleware\EnsureEmailIsVerified;
@@ -23,8 +22,11 @@ use Wsmallnews\Cms\Http\Middleware\RequirePassword;
 use Wsmallnews\Cms\Livewire\Index;
 use Wsmallnews\Cms\Support\NavigationContext;
 use Wsmallnews\Cms\Support\Utils;
+use Wsmallnews\Support\Concerns\RegistersSnConfig;
 use Wsmallnews\Support\Features\Modules\Module;
 use Wsmallnews\Support\Features\Modules\ModuleRegistry;
+use Wsmallnews\Support\Features\Permission\PermissionGroup;
+use Wsmallnews\Support\Features\Permission\PermissionRegistry;
 use Wsmallnews\Support\Features\Site\SiteRegistry;
 
 class CmsServiceProvider extends PackageServiceProvider
@@ -68,6 +70,50 @@ class CmsServiceProvider extends PackageServiceProvider
             'sn_post' => Utils::getPostModel(),
             'sn_link' => Utils::getLinkModel(),
         ]);
+
+        $registry = $this->app->make(PermissionRegistry::class);
+
+        $registry->register(PermissionGroup::crud(
+            module: static::$name,
+            key: 'post',
+            label: fn (): string => __('sn-cms::cms.post_resource.plural_model_label'),
+            abilities: ['viewAny', 'view', 'create', 'update', 'delete', 'deleteAny', 'restore', 'restoreAny', 'forceDelete', 'forceDeleteAny', 'reorder'],
+        ));
+
+        $registry->register(PermissionGroup::crud(
+            module: static::$name,
+            key: 'link',
+            label: fn (): string => __('sn-cms::cms.link_resource.plural_model_label'),
+            abilities: ['viewAny', 'view', 'create', 'update', 'delete', 'deleteAny', 'reorder'],
+        ));
+
+        $registry->register(PermissionGroup::crud(
+            module: static::$name,
+            key: 'navigation_type',
+            label: fn (): string => __('sn-cms::cms.navigation_type_resource.plural_model_label'),
+            abilities: ['viewAny', 'view', 'create', 'update', 'delete', 'deleteAny', 'restore', 'restoreAny', 'forceDelete', 'forceDeleteAny', 'reorder'],
+        ));
+
+        $registry->register(PermissionGroup::crud(
+            module: static::$name,
+            key: 'tag',
+            label: fn (): string => __('sn-cms::cms.tag_resource.plural_model_label'),
+            abilities: ['viewAny', 'view', 'create', 'update', 'delete', 'deleteAny', 'reorder'],
+        ));
+
+        $registry->register(PermissionGroup::crud(
+            module: static::$name,
+            key: 'navigation',
+            label: fn (): string => __('sn-cms::cms.navigation_page.plural_model_label'),
+            abilities: ['viewAny', 'create', 'update', 'delete', 'reorder'],
+        ));
+
+        $registry->register(PermissionGroup::crud(
+            module: static::$name,
+            key: 'general_setting',
+            label: fn (): string => __('sn-cms::cms.general_setting_page.navigation_label'),
+            abilities: ['viewAny', 'update'],
+        ));
 
         // 定义中间件别名
         $this->app['router']->aliasMiddleware('cms-auth', Authenticate::class);

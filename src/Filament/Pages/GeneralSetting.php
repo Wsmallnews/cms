@@ -9,7 +9,7 @@ use Filament\Schemas;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Wsmallnews\Cms\Settings\GeneralSettings;
-use Wsmallnews\Support\Features\Site\SiteContext;
+use Wsmallnews\Support\Filament\Concerns\AuthorizesPanelPage;
 use Wsmallnews\Support\Filament\Concerns\CanBeConfigured;
 use Wsmallnews\Support\Filament\Forms\FormComponents;
 use Wsmallnews\Support\Filament\Pages\PageConfiguration;
@@ -17,6 +17,7 @@ use Wsmallnews\Support\Support\Utils as SupportUtils;
 
 class GeneralSetting extends SettingsPage
 {
+    use AuthorizesPanelPage;
     use CanBeConfigured;
 
     protected static ?string $configurationClass = PageConfiguration::class;
@@ -34,8 +35,7 @@ class GeneralSetting extends SettingsPage
 
     public function canEdit(): bool
     {
-        // Aggregate sites inherit the source site's settings rows: read-only.
-        return ! app(SiteContext::class)->requireSite()->isAggregate();
+        return $this->canPanelPermission('update');
     }
 
     public static function getNavigationLabel(): string

@@ -1,7 +1,5 @@
 <?php
 
-use Wsmallnews\Category\Filament\Pages\Category\CategoryPage as PostCategoryPage;
-use Wsmallnews\Category\Filament\Resources\CategoryTypes\CategoryTypeResource;
 use Wsmallnews\Cms\Enums;
 use Wsmallnews\Cms\Filament\Pages\GeneralSetting as GeneralSettingPage;
 use Wsmallnews\Cms\Filament\Pages\Navigation\Footer\FooterNavigationPage;
@@ -11,11 +9,7 @@ use Wsmallnews\Cms\Filament\Resources\NavigationTypes\NavigationTypeResource;
 use Wsmallnews\Cms\Filament\Resources\Posts\PostResource;
 use Wsmallnews\Cms\Models;
 use Wsmallnews\Comment\Enums\CommentStatus;
-use Wsmallnews\Comment\Filament\Pages\Comment\CommentPage;
-use Wsmallnews\Comment\Filament\Resources\Comments\CommentResource;
 use Wsmallnews\Support\Enums\ContentType;
-use Wsmallnews\Support\Filament\Resources\Compositions\CompositionResource;
-use Wsmallnews\Support\Filament\Resources\Pages\PageResource;
 
 return [
 
@@ -48,26 +42,13 @@ return [
             NavigationTypeResource::class,
             LinkResource::class,
             PostResource::class,
-            // support 的编排/站点页资源零代码注册：module_id 由注册插件注入，默认主 scope。
-            CompositionResource::class,
-            PageResource::class,
-
-            // 能力包资源：宿主站点派生 scope，注册即归属（module_id = sn-cms）
-            // CategoryTypeResource::class,
-            // CommentResource::class,
+            // support 的编排/站点页资源由 SupportBundle 挂载；能力包资源走各自 Bundle。
         ],
         'pages' => [
-            // Category 提供页面类；cms 持有 cms 站点维度的实例。
-            PostCategoryPage::class => [
-                'navigation_parent_item' => 'sn-cms::cms.post_resource.navigation_label',
-            ],
             GeneralSettingPage::class,
             NavigationPage::class,
             // Footer 导航的子 scope 由页面类 getDefaultPartition() 自述（返回 'footer'）。
             FooterNavigationPage::class,
-
-            // comment 提供页面类；cms 持有 cms 站点维度的实例。
-            // CommentPage::class,
         ],
     ],
 

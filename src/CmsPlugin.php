@@ -5,8 +5,11 @@ namespace Wsmallnews\Cms;
 use BadMethodCallException;
 use Filament\Contracts\Plugin;
 use Filament\Panel;
+use Wsmallnews\Category\Filament\CategoryBundle;
+use Wsmallnews\Category\Filament\Resources\CategoryTypes\CategoryTypeResource;
 use Wsmallnews\Cms\Support\Utils;
 use Wsmallnews\Support\Filament\Concerns\RegistersSites;
+use Wsmallnews\Support\Filament\SupportBundle;
 
 class CmsPlugin implements Plugin
 {
@@ -23,6 +26,14 @@ class CmsPlugin implements Plugin
         // 没声明 frontend 时按插件短名 "cms" 挂一个即可。
         if ($this->frontendConfig === null) {
             $this->frontend();
+        }
+
+        if (! $this->hasBundle(SupportBundle::class)) {
+            $this->bundle(SupportBundle::make()->partition('cms'));
+        }
+
+        if (! $this->hasBundle(CategoryBundle::class)) {
+            $this->bundle(CategoryBundle::make()->partition('cms')->except([CategoryTypeResource::class]));
         }
 
         $this->registerSiteComponents($panel);
