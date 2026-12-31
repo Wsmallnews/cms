@@ -9,10 +9,9 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\HtmlString;
 use Kalnoy\Nestedset\NodeTrait;
-use Spatie\MediaLibrary\HasMedia;
-use Spatie\MediaLibrary\InteractsWithMedia;
 use Wsmallnews\Cms\Enums\NavigationStatus as NavigationStatusEnum;
 use Wsmallnews\Cms\Enums\NavigationType as NavigationTypeEnum;
+use Wsmallnews\Media\Casts\MediaCast;
 use Wsmallnews\Support\Contracts\HasSnSubject;
 use Wsmallnews\Support\Features\Site\SiteContext;
 use Wsmallnews\Support\Models\Concerns\HasActivityLog;
@@ -21,10 +20,9 @@ use Wsmallnews\Support\Support\Utils as SupportUtils;
 
 use function Filament\Support\generate_icon_html;
 
-class Navigation extends SupportModel implements HasMedia, HasSnSubject
+class Navigation extends SupportModel implements HasSnSubject
 {
     use HasActivityLog;
-    use InteractsWithMedia;
     use NodeTrait;
 
     protected $table = 'sn_navigations';
@@ -32,6 +30,7 @@ class Navigation extends SupportModel implements HasMedia, HasSnSubject
     protected $casts = [
         'type' => NavigationTypeEnum::class,
         'options' => 'array',
+        'banner' => MediaCast::class,
         'status' => NavigationStatusEnum::class,
     ];
 
@@ -93,7 +92,7 @@ class Navigation extends SupportModel implements HasMedia, HasSnSubject
 
     public function getSnSubjectCoverUrl(): string | HtmlString | null
     {
-        return $this->getFirstMediaUrl('navigation_banner') ?: null;
+        return media_url($this->banner);
     }
 
     protected function urlInfo(): Attribute
@@ -260,7 +259,8 @@ class Navigation extends SupportModel implements HasMedia, HasSnSubject
                     } else {
                         $image = $this->options['icon_src'] ?? ($this->options['active_icon_src'] ?? '');   // 优先取非活动图标
                     }
-                    $image && $recordLabel .= '<img src="' . files_url($image) . '" class="size-6" />';
+                    $imageUrl = $image ? media_url($image) : null;
+                    $imageUrl && $recordLabel .= '<img src="' . $imageUrl . '" class="size-6" />';
                 }
 
                 $recordLabel .= $attributes['name'];

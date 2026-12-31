@@ -1,9 +1,6 @@
 @php
     $post = $this->getRecord();
-    $images = [];
-    foreach ($post->getMedia('post_images') as $media) {
-        $images[] = $media->getUrl();
-    }
+    $images = media_urls($post->images);
 @endphp
 
 <x-filament-panels::page>

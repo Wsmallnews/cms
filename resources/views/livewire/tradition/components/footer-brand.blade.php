@@ -6,8 +6,7 @@
 @php
     $siteName = filled($general->site_name) ? $general->site_name : config('app.name');
 
-    // logo 默认为空字符串，files_url('') 会得到站点根地址，需 filled 守卫
-    $logoUrl = filled($general->logo) ? files_url($general->logo) : null;
+    $logoUrl = media_url($general->logo);
 @endphp
 
 <div class="flex flex-col flex-1 gap-3">
@@ -54,13 +53,13 @@
         <div class="mt-auto flex gap-4">
             @if ($general->wechat_official_qrcode)
                 <figure class="flex flex-col items-center gap-1 group">
-                    <img class="w-18 h-18 rounded-lg sn-ring-card bg-gray-50 dark:bg-gray-800 p-1.5 sn-motion-scale" src="{{ files_url($general->wechat_official_qrcode) }}" alt="{{ __('sn-cms::cms.frontend.official_qrcode') }}" loading="lazy" />
+                    <img class="w-18 h-18 rounded-lg sn-ring-card bg-gray-50 dark:bg-gray-800 p-1.5 sn-motion-scale" src="{{ media_url($general->wechat_official_qrcode) }}" alt="{{ __('sn-cms::cms.frontend.official_qrcode') }}" loading="lazy" />
                     <figcaption class="sn-tip-text">{{ __('sn-cms::cms.frontend.official_account') }}</figcaption>
                 </figure>
             @endif
             @if ($general->wechat_qrcode)
                 <figure class="flex flex-col items-center gap-1 group">
-                    <img class="w-18 h-18 rounded-lg sn-ring-card bg-gray-50 dark:bg-gray-800 p-1.5 sn-motion-scale" src="{{ files_url($general->wechat_qrcode) }}" alt="{{ __('sn-cms::cms.frontend.wechat_qrcode') }}" loading="lazy" />
+                    <img class="w-18 h-18 rounded-lg sn-ring-card bg-gray-50 dark:bg-gray-800 p-1.5 sn-motion-scale" src="{{ media_url($general->wechat_qrcode) }}" alt="{{ __('sn-cms::cms.frontend.wechat_qrcode') }}" loading="lazy" />
                     <figcaption class="sn-tip-text">{{ __('sn-cms::cms.frontend.personal_wechat') }}</figcaption>
                 </figure>
             @endif

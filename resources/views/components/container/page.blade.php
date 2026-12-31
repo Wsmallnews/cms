@@ -6,8 +6,8 @@
     // 容器在页面组件的渲染栈内执行：设置与站点配置一律在这里一次取齐，下面的标记只消费变量
     $general = app(GeneralSettings::class);
     $siteName = filled($general->site_name) ? $general->site_name : config('app.name');
-    $logoUrl = filled($general->logo) ? files_url($general->logo) : null;
-    $bannerUrl = filled($general->homepage_banner) ? files_url($general->homepage_banner) : null;
+    $logoUrl = media_url($general->logo);
+    $bannerUrl = media_url($general->homepage_banner);
     $hasBanner = filled($bannerUrl);
 
     // banner 上站名用白字压图

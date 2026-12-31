@@ -102,7 +102,7 @@ use Wsmallnews\Cms\Filament\Resources\Posts\BaseResource;
 
 // BaseResource 已提供：
 // - use ScopedQueries（applyScopeToQuery 自动过滤）
-// - form() → PostForm（含 mediaImageUpload、richEditor、markdownEditor）
+// - form() → PostForm（含 MediaPicker 图片、richEditor、markdownEditor）
 // - table() → PostsTable（含 modelColumn、morphColumn、ScheduledTask 相关操作）
 // - 图标、slug、导航排序、翻译标签
 ```
@@ -154,7 +154,7 @@ use Wsmallnews\Cms\Models\Post;
 // - use Commentable（评论系统）
 // - use Preferenceable + Viewable（点赞/浏览）
 // - use HasActivityLog（活动日志）
-// - use InteractsWithMedia（Spatie 媒体库）
+// - image / images 走 MediaCast / MediaCollectionCast（media 包值对象）
 // - use HasTags（Spatie 标签）
 // - use SoftDeletes
 ```

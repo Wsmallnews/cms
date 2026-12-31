@@ -11,7 +11,7 @@ use Illuminate\Support\HtmlString;
 use Wsmallnews\Cms\Enums\NavigationStatus;
 use Wsmallnews\Cms\Enums\NavigationType as NavigationTypeEnum;
 use Wsmallnews\Cms\Support\NavigationRouteOptions;
-use Wsmallnews\Support\Features\Site\SiteContext;
+use Wsmallnews\Media\Filament\Forms\MediaPicker;
 use Wsmallnews\Support\Filament\Forms\FormComponents;
 use Wsmallnews\Support\Support\Utils as SupportUtils;
 
@@ -22,9 +22,6 @@ class NavigationForm
      */
     public static function forms(array $arguments = []): array
     {
-        $siteKey = filled($arguments['site'] ?? null)
-            ? (string) $arguments['site']
-            : app(SiteContext::class)->requireSite()->key;
         $partition = filled($arguments['partition'] ?? null) ? (string) $arguments['partition'] : 'main';
         $pagesPartition = filled($arguments['pagesPartition'] ?? null)
             ? (string) $arguments['pagesPartition']
@@ -62,6 +59,10 @@ class NavigationForm
                 ->required(),
             Forms\Components\Textarea::make('description')->label(__('sn-cms::cms.navigation_form.description'))
                 ->placeholder(__('sn-cms::cms.navigation_form.description_placeholder')),
+            MediaPicker::make('banner')
+                ->label(__('sn-cms::cms.navigation_form.banner'))
+                ->directory(SupportUtils::getFileDirectory('cms/navigations'))
+                ->acceptImages(),
             Forms\Components\ToggleButtons::make('options.icon_type')
                 ->label(__('sn-cms::cms.navigation_form.icon_type'))
                 ->options([
@@ -89,24 +90,18 @@ class NavigationForm
             Schemas\Components\Fieldset::make('image_icons')
                 ->label(__('sn-cms::cms.navigation_form.image_icon_fieldset'))
                 ->schema([
-                    FormComponents::plainImageUpload('options.icon_src')
+                    MediaPicker::make('options.icon_src')
                         ->label(__('sn-cms::cms.navigation_form.image_icon'))
                         ->directory(SupportUtils::getFileDirectory('cms/icons'))
-                        ->automaticallyResizeImagesMode('cover')
-                        ->imageAspectRatio('1:1')
-                        ->automaticallyCropImagesToAspectRatio()
-                        ->automaticallyResizeImagesToHeight('200')
-                        ->automaticallyResizeImagesToWidth('200')
-                        ->uploadingMessage(__('sn-cms::cms.navigation_form.image_icon_uploading')),
-                    FormComponents::plainImageUpload('options.active_icon_src')
+                        ->acceptImages()
+                        ->ratio(1)
+                        ->storePath(),
+                    MediaPicker::make('options.active_icon_src')
                         ->label(__('sn-cms::cms.navigation_form.active_image_icon'))
                         ->directory(SupportUtils::getFileDirectory('cms/icons'))
-                        ->automaticallyResizeImagesMode('cover')
-                        ->imageAspectRatio('1:1')
-                        ->automaticallyCropImagesToAspectRatio()
-                        ->automaticallyResizeImagesToHeight('200')
-                        ->automaticallyResizeImagesToWidth('200')
-                        ->uploadingMessage(__('sn-cms::cms.navigation_form.active_image_icon_uploading')),
+                        ->acceptImages()
+                        ->ratio(1)
+                        ->storePath(),
                     Schemas\Components\Text::make(__('sn-cms::cms.navigation_form.image_tip'))
                         ->columnSpanFull(),
 
@@ -142,15 +137,6 @@ class NavigationForm
                 ->required(fn (Get $get): bool => $get('type') == NavigationTypeEnum::Page)
                 ->markAsRequired(fn (Get $get): bool => $get('type') == NavigationTypeEnum::Page)
                 ->visible(fn (Get $get): bool => $get('type') == NavigationTypeEnum::Page),
-            FormComponents::mediaImageUpload('navigation_banner', 'navigation_banner')
-                ->label(__('sn-cms::cms.navigation_form.banner'))
-                ->customProperties(function () use ($siteKey, $partition) {
-                    return [
-                        ...['site' => $siteKey, 'partition' => $partition],
-                        'team_id' => current_tenant()?->id,
-                    ];
-                })
-                ->uploadingMessage(__('sn-cms::cms.navigation_form.banner_uploading')),
             Forms\Components\Select::make('options.target')
                 ->label(__('sn-cms::cms.navigation_form.target_type'))
                 ->options([

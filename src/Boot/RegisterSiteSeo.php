@@ -22,8 +22,8 @@ final class RegisterSiteSeo extends SiteService
             return [
                 'site_name' => filled($general->site_name) ? $general->site_name : config('app.name'),
                 'description' => filled($general->seo_description) ? $general->seo_description : $general->site_slogan,
-                'image' => filled($general->default_og_image) ? files_url($general->default_og_image) : null,
-                'favicon' => filled($general->favicon) ? files_url($general->favicon) : null,
+                'image' => media_url($general->default_og_image),
+                'favicon' => media_url($general->favicon),
                 'analytics_code' => $general->analytics_code,
             ];
         }, $site);

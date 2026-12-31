@@ -11,13 +11,13 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Collection;
 use Illuminate\Support\HtmlString;
-use Spatie\MediaLibrary\HasMedia;
-use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\Tags\HasTags;
 use Wsmallnews\Category\Support\Utils as CategoryUtils;
 use Wsmallnews\Cms\Enums\PostStatus;
 use Wsmallnews\Cms\Support\Utils;
 use Wsmallnews\Comment\Models\Concerns\Commentable;
+use Wsmallnews\Media\Casts\MediaCast;
+use Wsmallnews\Media\Casts\MediaCollectionCast;
 use Wsmallnews\Preference\Models\Concerns\HasPreferences;
 use Wsmallnews\Support\Casts\CounterCast;
 use Wsmallnews\Support\Contracts\HasSnSubject;
@@ -26,14 +26,13 @@ use Wsmallnews\Support\Models\Concerns\HasOrderColumn;
 use Wsmallnews\Support\Models\SupportModel;
 use Wsmallnews\Support\Support\Utils as SupportUtils;
 
-class Post extends SupportModel implements HasMedia, HasSnSubject
+class Post extends SupportModel implements HasSnSubject
 {
     use Commentable;
     use HasActivityLog;
     use HasOrderColumn;
     use HasPreferences;
     use HasTags;
-    use InteractsWithMedia;
     use SoftDeletes;
 
     protected $table = 'sn_posts';
@@ -43,6 +42,8 @@ class Post extends SupportModel implements HasMedia, HasSnSubject
         'published_at' => 'datetime',
         'flags' => 'array',
         'options' => 'array',
+        'image' => MediaCast::class,
+        'images' => MediaCollectionCast::class,
         'status' => PostStatus::class,
     ];
 
@@ -86,7 +87,7 @@ class Post extends SupportModel implements HasMedia, HasSnSubject
 
     public function getSnSubjectCoverUrl(): string | HtmlString | null
     {
-        return $this->getFirstMediaUrl('post_image');
+        return media_url($this->image);
     }
 
     /**

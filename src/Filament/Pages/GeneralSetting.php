@@ -9,9 +9,9 @@ use Filament\Schemas;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Wsmallnews\Cms\Settings\GeneralSettings;
+use Wsmallnews\Media\Filament\Forms\FilePicker;
 use Wsmallnews\Support\Filament\Concerns\AuthorizesPanelPage;
 use Wsmallnews\Support\Filament\Concerns\CanBeConfigured;
-use Wsmallnews\Support\Filament\Forms\FormComponents;
 use Wsmallnews\Support\Filament\Pages\PageConfiguration;
 use Wsmallnews\Support\Support\Utils as SupportUtils;
 
@@ -68,10 +68,12 @@ class GeneralSetting extends SettingsPage
                                             ->label(__('sn-cms::cms.general_setting.site_slogan'))
                                             ->helperText(__('sn-cms::cms.general_setting.site_slogan_helper'))
                                             ->maxLength(255),
-                                        FormComponents::plainImageUpload('logo')
+                                        FilePicker::make('logo')
                                             ->label(__('sn-cms::cms.general_setting.logo'))
                                             ->directory(SupportUtils::getFileDirectory('cms/settings'))
-                                            ->uploadingMessage(__('sn-cms::cms.general_setting.logo_uploading')),
+                                            ->storageOnly()
+                                            ->acceptImages()
+                                            ->storePath(),
                                         Forms\Components\ToggleButtons::make('logo_with_site_name')
                                             ->label(__('sn-cms::cms.general_setting.logo_with_site_name'))
                                             ->helperText(__('sn-cms::cms.general_setting.logo_with_site_name_helper'))
@@ -79,16 +81,20 @@ class GeneralSetting extends SettingsPage
                                             ->grouped()
                                             ->default(true)
                                             ->inline(),
-                                        FormComponents::plainImageUpload('favicon')
+                                        FilePicker::make('favicon')
                                             ->label(__('sn-cms::cms.general_setting.favicon'))
                                             ->helperText(__('sn-cms::cms.general_setting.favicon_helper'))
-                                            ->imageAspectRatio('1:1')
                                             ->directory(SupportUtils::getFileDirectory('cms/settings'))
-                                            ->uploadingMessage(__('sn-cms::cms.general_setting.favicon_uploading')),
-                                        FormComponents::plainImageUpload('homepage_banner')
+                                            ->storageOnly()
+                                            ->acceptImages()
+                                            ->ratio(1)
+                                            ->storePath(),
+                                        FilePicker::make('homepage_banner')
                                             ->label(__('sn-cms::cms.general_setting.homepage_banner'))
                                             ->directory(SupportUtils::getFileDirectory('cms/settings'))
-                                            ->uploadingMessage(__('sn-cms::cms.general_setting.homepage_banner_uploading')),
+                                            ->storageOnly()
+                                            ->acceptImages()
+                                            ->storePath(),
                                     ])
                                     ->columns(2)
                                     ->columnSpanFull(),
@@ -103,12 +109,14 @@ class GeneralSetting extends SettingsPage
                                             ->helperText(__('sn-cms::cms.general_setting.seo_description_helper'))
                                             ->rows(2)
                                             ->maxLength(500),
-                                        FormComponents::plainImageUpload('default_og_image')
+                                        FilePicker::make('default_og_image')
                                             ->label(__('sn-cms::cms.general_setting.default_og_image'))
                                             ->helperText(__('sn-cms::cms.general_setting.default_og_image_helper'))
-                                            ->imageAspectRatio('1.91:1')
                                             ->directory(SupportUtils::getFileDirectory('cms/settings'))
-                                            ->uploadingMessage(__('sn-cms::cms.general_setting.default_og_image_uploading')),
+                                            ->storageOnly()
+                                            ->acceptImages()
+                                            ->ratio(1.91)
+                                            ->storePath(),
                                         Forms\Components\Textarea::make('analytics_code')
                                             ->label(__('sn-cms::cms.general_setting.analytics_code'))
                                             ->helperText(__('sn-cms::cms.general_setting.analytics_code_helper'))
@@ -140,16 +148,20 @@ class GeneralSetting extends SettingsPage
                                     ->columnSpanFull(),
                                 Schemas\Components\Section::make(__('sn-cms::cms.general_setting.qrcode_section'))
                                     ->schema([
-                                        FormComponents::plainImageUpload('wechat_qrcode')
+                                        FilePicker::make('wechat_qrcode')
                                             ->label(__('sn-cms::cms.general_setting.wechat_qrcode'))
-                                            ->imageAspectRatio('1:1')
                                             ->directory(SupportUtils::getFileDirectory('cms/settings'))
-                                            ->uploadingMessage(__('sn-cms::cms.general_setting.wechat_qrcode_uploading')),
-                                        FormComponents::plainImageUpload('wechat_official_qrcode')
+                                            ->storageOnly()
+                                            ->acceptImages()
+                                            ->ratio(1)
+                                            ->storePath(),
+                                        FilePicker::make('wechat_official_qrcode')
                                             ->label(__('sn-cms::cms.general_setting.wechat_official_qrcode'))
-                                            ->imageAspectRatio('1:1')
                                             ->directory(SupportUtils::getFileDirectory('cms/settings'))
-                                            ->uploadingMessage(__('sn-cms::cms.general_setting.wechat_official_qrcode_uploading')),
+                                            ->storageOnly()
+                                            ->acceptImages()
+                                            ->ratio(1)
+                                            ->storePath(),
                                     ])
                                     ->columns(2)
                                     ->columnSpanFull(),

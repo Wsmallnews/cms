@@ -51,8 +51,10 @@ class NavigationContext
         }
 
         // 自身 → 祖先（由近及远）中第一个设置了 banner 的节点
-        return collect([$node, ...$resolved['ancestors']])
-            ->map(fn (Navigation $candidate) => $candidate->getFirstMediaUrl('navigation_banner') ?: null)
+        $candidates = collect([$node, ...$resolved['ancestors']]);
+
+        return $candidates
+            ->map(fn (Navigation $candidate) => media_url($candidate->banner))
             ->first(fn (?string $url) => filled($url));
     }
 

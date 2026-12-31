@@ -17,7 +17,6 @@ class IndexPosts extends Base
     public function render()
     {
         $posts = Utils::getPostModel()::siteContext($this->partition())->published()
-            ->with(['media'])
             ->orderBy('order_column', 'desc')
             ->orderBy('id', 'desc')
             ->limit($this->limit)

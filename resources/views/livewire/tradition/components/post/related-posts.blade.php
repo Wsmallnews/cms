@@ -17,8 +17,8 @@
                     class="sn-link group flex flex-row items-center gap-3 sn-padded"
                 >
                     <div class="h-16 shrink-0 sn-aspect-landscape rounded-md overflow-hidden bg-gray-100 dark:bg-gray-800">
-                        @if ($post->getFirstMediaUrl('post_image'))
-                            <img class="sn-motion-scale w-full h-full object-cover" src="{{ $post->getFirstMediaUrl('post_image') }}" alt="{{ $post->title }}" loading="lazy" />
+                        @if ($cover = media_url($post->image))
+                            <img class="sn-motion-scale w-full h-full object-cover" src="{{ $cover }}" alt="{{ $post->title }}" loading="lazy" />
                         @else
                             <div class="sn-image-placeholder">
                                 <x-filament::icon :icon="Heroicon::OutlinedPhoto" class="w-7 h-7" aria-hidden="true" />

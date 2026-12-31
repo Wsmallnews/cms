@@ -46,15 +46,16 @@ class RelatedPosts extends Base
             return collect();
         }
 
-        return Utils::getPostModel()::query()
+        $posts = Utils::getPostModel()::query()
             ->published()
             ->siteContext($this->partition())
             ->categoryIds($categoryIds)
             ->when(filled($this->post?->id), fn ($query) => $query->whereKeyNot($this->post->id))
-            ->with(['media'])
             ->orderBy('order_column', 'desc')
             ->orderBy('id', 'desc')
             ->limit($this->limit ?? 6)
             ->get();
+
+        return $posts;
     }
 }

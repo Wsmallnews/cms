@@ -6,6 +6,7 @@ use Filament\Forms;
 use Filament\Schemas;
 use Filament\Schemas\Schema;
 use Wsmallnews\Cms\Enums\LinkStatus;
+use Wsmallnews\Media\Filament\Forms\FilePicker;
 use Wsmallnews\Support\Filament\Forms\FormComponents;
 use Wsmallnews\Support\Support\Utils as SupportUtils;
 
@@ -26,10 +27,12 @@ class LinkForm
                     ->url()
                     ->required()
                     ->maxLength(255),
-                FormComponents::plainImageUpload('logo')
+                FilePicker::make('logo')
                     ->label(__('sn-cms::cms.link_form.logo'))
                     ->directory(SupportUtils::getFileDirectory('cms/links'))
-                    ->uploadingMessage(__('sn-cms::cms.link_form.logo_uploading')),
+                    ->storageOnly()
+                    ->acceptImages()
+                    ->storePath(),
                 Forms\Components\TextInput::make('group_name')
                     ->label(__('sn-cms::cms.link_form.group_name'))
                     ->placeholder(__('sn-cms::cms.link_form.group_name_placeholder'))

@@ -25,6 +25,8 @@ return new class extends Migration
             $table->string('title')->nullable()->comment('标题');
             $table->string('slug')->nullable()->comment('路径');
             $table->string('description')->nullable()->comment('描述');
+            $table->json('image')->nullable()->comment('文章主图（media 值对象）');
+            $table->json('images')->nullable()->comment('文章轮播图（media 值对象数组，顺序即展示顺序）');
             $table->json('counter')->nullable()->comment('计数器:view_num,like_num,collect_num等');
             $table->timestamp('published_at')->nullable()->comment('发布时间');
 

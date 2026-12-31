@@ -1,8 +1,5 @@
 @php
-    $images = [];
-    foreach ($post->getMedia('post_images') as $media) {
-        $images[] = $media->getUrl();
-    }
+    $images = media_urls($post->images);
 @endphp
 
 <div class="w-full flex flex-col sn-gap">

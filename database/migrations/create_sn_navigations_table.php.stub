@@ -23,6 +23,7 @@ return new class extends Migration
             $table->unsignedBigInteger('type_id')->default(0)->comment('类别');
             $table->string('name')->nullable()->comment('名称');
             $table->string('description')->nullable()->comment('描述');
+            $table->json('banner')->nullable()->comment('导航 Banner 图（media 值对象）');
             $table->string('type')->nullable()->comment('类型');
             $table->unsignedBigInteger('page_id')->nullable()->comment('关联页面');
 

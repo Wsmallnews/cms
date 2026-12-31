@@ -67,7 +67,7 @@ class Posts extends Base
         $allCategories = filled($categoryIds) ? $this->getCategoryIds($categories) : collect([]);
 
         // 查询图文
-        $query = Utils::getPostModel()::siteContext($this->partition())->published()->with(['media', 'categories'])
+        $query = Utils::getPostModel()::siteContext($this->partition())->published()->with(['categories'])
             ->when($allCategories->isNotEmpty(), function ($query) use ($allCategories) {
                 $query->categoryIds($allCategories);
             })
@@ -88,10 +88,11 @@ class Posts extends Base
             ->orderBy('id', 'desc');
 
         $pagination = $this->snPaginate($query);
+        $posts = $pagination->items;
 
         return view($this->getThemeView('components.post.posts'), [
             'categories' => $categories,
-            'posts' => $pagination->items,
+            'posts' => $posts,
             'pagination' => $pagination,
         ]);
     }

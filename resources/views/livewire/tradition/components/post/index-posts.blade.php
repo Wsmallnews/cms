@@ -12,7 +12,7 @@
     // post 前 $slideNum 条
     $slides = $posts->take($slideNum)->map(function ($post) {
         return [
-            'image' => $post->getFirstMediaUrl('post_image'),
+            'image' => media_url($post->image),
             'label' => $post->title,
             'href' => $this->routeUrl('detail', $post),
         ];
@@ -46,8 +46,8 @@
                         class="sn-link flex w-full h-28 @4xl:h-auto min-h-0 gap-2 group"
                     >
                         <div class="h-full sn-aspect-landscape shrink-0 rounded-md overflow-hidden bg-gray-100 dark:bg-gray-800">
-                            @if ($post->getFirstMediaUrl('post_image'))
-                                <img class="sn-motion-scale w-full h-full object-cover" src="{{ $post->getFirstMediaUrl('post_image') }}" />
+                            @if ($cover = media_url($post->image))
+                                <img class="sn-motion-scale w-full h-full object-cover" src="{{ $cover }}" />
                             @else
                                 <div class="sn-image-placeholder sn-motion-scale">
                                     <x-filament::icon :icon="Heroicon::OutlinedPhoto" class="w-10 h-10" aria-hidden="true" />

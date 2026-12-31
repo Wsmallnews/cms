@@ -36,7 +36,7 @@ class Post extends Base
     public function render()
     {
         $model = new (Utils::getPostModel());
-        $query = $model->siteContext($this->partition())->published()->with(['media', 'content', 'publisher']);
+        $query = $model->siteContext($this->partition())->published()->with(['content', 'publisher']);
 
         $post = filled($this->id)
             ? $query->whereKey($this->id)->firstOrFail()

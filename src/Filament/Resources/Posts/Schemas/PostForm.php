@@ -11,8 +11,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Livewire\Component;
 use Wsmallnews\Cms\Enums\PostStatus;
 use Wsmallnews\Cms\Support\Utils;
+use Wsmallnews\Media\Filament\Forms\MediaPicker;
 use Wsmallnews\Support\Facades\ScheduledTask;
-use Wsmallnews\Support\Features\Site\SiteContext;
 use Wsmallnews\Support\Filament\Forms\FormComponents;
 use Wsmallnews\Support\Support\Utils as SupportUtils;
 
@@ -88,25 +88,16 @@ class PostForm
             ])->columns(2)->columnSpanFull(),
 
             Schemas\Components\Section::make(__('sn-cms::cms.post_form.content_section'))->schema([
-                FormComponents::mediaImageUpload('post_image', 'post_image')
-                    ->label(__('sn-cms::cms.post_form.main_image'))->required()
-                    ->customProperties(function (Component $livewire) {
-                        return [
-                            ...['site' => app(SiteContext::class)->requireSite()->key, 'partition' => $livewire::getPartition()],
-                            'team_id' => current_tenant()?->id,
-                        ];
-                    })
-                    ->uploadingMessage(__('sn-cms::cms.post_form.main_image_uploading')),
-                FormComponents::mediaImageUpload('post_images', 'post_images')
+                MediaPicker::make('image')
+                    ->label(__('sn-cms::cms.post_form.main_image'))
+                    ->directory(SupportUtils::getFileDirectory('cms/posts'))
+                    ->acceptImages()
+                    ->required(),
+                MediaPicker::make('images')
                     ->label(__('sn-cms::cms.post_form.carousel_images'))
-                    ->customProperties(function (Component $livewire) {
-                        return [
-                            ...['site' => app(SiteContext::class)->requireSite()->key, 'partition' => $livewire::getPartition()],
-                            'team_id' => current_tenant()?->id,
-                        ];
-                    })
-                    ->multiple()
-                    ->uploadingMessage(__('sn-cms::cms.post_form.carousel_images_uploading')),
+                    ->directory(SupportUtils::getFileDirectory('cms/posts'))
+                    ->acceptImages()
+                    ->multiple(),
                 FormComponents::contentTypeGroup(
                     types: Utils::getConfig('contents.post.types'),
                     defaultType: Utils::getConfig('contents.post.default_type'),
